@@ -1,0 +1,8 @@
+"comparison","R2","p","p_adj_BH"
+"Body site (5 shared sites)",0.540121071022808,0.001,NA
+"Mare, after body site",0.108598734054788,0.01,NA
+"Muzzle vs Dorsum",0.713875696336325,0.001,0.001
+"Dorsum vs Ventral abdomen",0.594275379863205,0.001,0.001
+"Dorsum vs Left front pastern",0.62763250272261,0.001,0.001
+"Muzzle vs Neck",0.384614503765876,0.001,0.001
+"Neck vs Dorsum",0.619096846020644,0.001,0.001

@@ -1,0 +1,114 @@
+# =============================================================================
+# norik_muransky_microbiome — what is NOT published
+# The repository contains only: README.md, ROADMAP.md, METHODS.md, LICENSE, chronological_notes.txt, data/, scripts/,
+# results/, shiny_app/ and the four QIIME 2 artefacts. Everything else is listed below.
+# ROADMAP.md and METHODS.md are also published.
+# =============================================================================
+
+# ---- 1. whitelist: ignore everything in the repository root except the published items
+/*
+!/.gitignore
+!/README.md
+!/LICENSE
+!/chronological_notes.txt
+!/data/
+!/scripts/
+!/results/
+!/shiny_app/
+!/table.qza
+!/rep-seqs.qza
+!/taxonomy.qza
+!/denoising-stats.qza
+!/ROADMAP.md
+!/METHODS.md
+
+# ---- 2. manuscript parts (unpublished; kept outside the repository)
+scripts/09_build_manuscript.py
+scripts/09_build_all_journals.sh
+*.docx
+*.doc
+*.pptx
+manuscript*
+*Highlights*
+author_info.json
+references_to_download.md
+Main_figures/
+Main_tables/
+Supplementary_figures/
+Supplementary_tables/
+help_figures/
+articles/
+references/
+notes/
+descriptive_material/
+
+# ---- 3. big data and large intermediate outputs
+# raw and trimmed reads (NCBI SRA)
+*.fastq
+*.fastq.gz
+*.fq
+*.fq.gz
+fastqc/
+# QIIME 2 visualisations and intermediate artefacts (regenerate with scripts/upstream)
+*.qzv
+demux-paired.qza
+family_table.qza
+genus_table.qza
+exported_table/
+exported_no_mito/
+genus_export/
+/taxonomy_export/
+# Kraken2 reports and per-read outputs (summarised in data/kraken2_family_pct.csv)
+kraken2_reports/
+kraken2_reports.tar.xz
+*.report
+*.kraken2.out
+# PICRUSt2 input/output (~1.5 GB; regenerate with scripts/01 and scripts/06)
+picrust2_input/
+picrust2_output/
+picrust2_*_unfiltered/
+picrust2_run.log
+picrust2_driver.out
+*.tsv.gz
+*.tar.xz
+*.biom
+
+# ---- 4. superseded or local-only material (kept locally, documented in chronological_notes.txt)
+archive_superseded/
+/*.R
+/*.py
+/*.sh
+/*.md
+!/README.md
+!/ROADMAP.md
+!/METHODS.md
+/*.txt
+!/chronological_notes.txt
+/*.csv
+/*.tsv
+/*.pdf
+/*.png
+
+# ---- 5. system / editor files
+.Rhistory
+.RData
+.Rproj.user/
+.DS_Store
+Thumbs.db
+__pycache__/
+*.tmp
+*.bak
+*.log
+slurm_*.out
+slurm_*.err
+.Renviron
+.env
+renv/library/
+.git-credentials
+
+# ---- 6. redundant outputs and local deployment records
+# print-resolution TIFFs duplicate the PDF/PNG figures (regenerate with scripts/08)
+results/figures/*.tiff
+results/figures/*.tif
+# Posit Connect Cloud deployment records
+/shiny_app/rsconnect/

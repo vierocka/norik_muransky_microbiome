@@ -1,0 +1,11 @@
+PICRUSt2 analysis summary (mitochondria/chloroplast ASVs removed)
+Excluded ASVs (mitochondria/chloroplast in taxonomy): 49
+Reads removed: 1522 of 4464992 (0.03%)
+Excluded ASVs (probable reagent contaminant Burkholderia-Caballeronia-Paraburkholderia): 21
+Contaminant reads removed: 55847 of 4464992 [1.25 pct]
+ASVs retained in table: 18745; sequences written: 18745
+Samples: 97
+ASVs with predictions: 18733; mean NSTI 0.071, median 0.049; ASVs NSTI > 2 (excluded): 3
+MetaCyc pathways predicted: 567 | present in >= 10 samples (10%): 539
+Wilcoxon BH < 0.05: 351 | ALDEx2 wi.eBH < 0.05: 241 | consensus (both, same direction): 168 (EtS-higher 133, GCtS-higher 35)
+Main table (both adj. P < 0.001, |log2FC| >= 1, mean >= 0.01% in one group): 14 (EtS-higher 5, GCtS-higher 9)

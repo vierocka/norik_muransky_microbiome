@@ -1,0 +1,29 @@
+taxon,accession,strain,341F_mismatches,341F_pos_from_3prime,805R_mismatches,805R_pos_from_3prime,insert_nt
+Corynebacterium glutamicum,NR_074663.1,strain ATCC 13032,0,,0,,410
+Corynebacterium pseudotuberculosis,NR_115562.1,strain ATCC 19410,0,,0,,409
+Corynebacterium ulcerans,NR_029292.1,strain NCTC 7910,0,,0,,408
+Corynebacterium diphtheriae,NR_037079.1,strain C7 s (-) tox,0,,0,,408
+Staphylococcus aureus,NR_118997.2,strain ATCC 12600,0,,0,,427
+Staphylococcus epidermidis,NR_113957.1,strain NBRC 100911,0,,0,,427
+Staphylococcus pseudintermedius,NR_042284.1,strain ON 86,0,,0,,427
+Staphylococcus equorum,NR_027520.1,strain PA 231,0,,0,,427
+Staphylococcus xylosus,NR_036907.1,strain KL 162,0,,0,,427
+Mammaliicoccus sciuri,NR_025520.1,strain DSM 20345,0,,0,,427
+Macrococcoides caseolyticum,NR_119262.1,strain ATCC 13548,0,,0,,427
+Deinococcus radiodurans,NR_026401.1,strain DSM 20539,0,,0,,414
+Streptococcus equi subsp. equi,NR_116010.1,strain ATCC 33398,0,,0,,427
+Streptococcus equi subsp. zooepidemicus,NR_116011.1,strain ATCC 43079,0,,0,,427
+Pseudomonas aeruginosa,NR_117678.1,strain DSM 50071,0,,0,,427
+Moraxella bovis,NR_028668.1,strain L-3,0,,0,,427
+Micrococcus luteus,NR_075062.2,strain NCTC 2665,0,,0,,407
+Rhodococcus (subgen. Prescottella) equi,NR_041910.1,strain DSM 20307,0,,0,,407
+Dermatophilus congolensis,NR_041990.1,strain DSM 44180,0,,0,,407
+Escherichia coli,NR_114042.1,strain NBRC 102203,0,,0,,427
+Bifidobacterium longum,NR_044691.2,strain ATCC 15707,0,,0,,407
+Paracoccus denitrificans,NR_119264.1,strain DSM 413,0,,0,,402
+Pirellula staleyi,NR_074521.1,DSM 6068,0,,0,,424
+Gemmata obscuriglobus,NR_118911.1,strain UQM 2246,0,,0,,417
+Cutibacterium acnes,NR_040847.1,strain ATCC 6919,0,,1,3,407
+Chlamydia psittaci,NR_036864.2,strain 6 BC,2,17;10,0,,427
+Methanobrevibacter smithii,NR_074235.1,ATCC 35061 strain PS,1,8,0,,386
+Methanosarcina mazei,NR_118787.1,strain S-6,1,8,0,,386

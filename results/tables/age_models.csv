@@ -1,0 +1,8 @@
+"term","Estimate","Std. Error","z value","Pr(>|z|)","model","df","t value","Pr(>|t|)"
+"(Intercept)",4.01691125549924,0.0217763910076111,184.461752826503,0,"GLMM Poisson: family richness ~ site group + age(z) + (1|horse)",NA,NA,NA
+"group2EtS",-0.102571682143345,0.0281123446477271,-3.64863491212349,0.000263637445278447,"GLMM Poisson: family richness ~ site group + age(z) + (1|horse)",NA,NA,NA
+"scale(age)",0.00269973885044811,0.0173050563118996,0.1560086717887,0.876026185820886,"GLMM Poisson: family richness ~ site group + age(z) + (1|horse)",NA,NA,NA
+"(Intercept)",4.92250816205086,0.356260135031415,NA,NA,"LMM: Shannon ~ site group + age + (1|horse)",92.9999999993172,13.8171736829797,2.89571500173285e-24
+"group2EtS",-1.31347082461064,0.220750031973415,NA,NA,"LMM: Shannon ~ site group + age + (1|horse)",92.9999999986456,-5.95003684877752,4.68523569465196e-08
+"age",0.0171399976652058,0.033416728718322,NA,NA,"LMM: Shannon ~ site group + age + (1|horse)",92.9999999984044,0.512916683427727,0.609225817420894
+"age (marginal, PERMANOVA Bray–Curtis ~ age + body site)",0.00455184724124535,NA,NA,0.726,"PERMANOVA (R2 in Estimate)",NA,NA,NA

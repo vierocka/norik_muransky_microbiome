@@ -1,0 +1,13 @@
+"Horse","Code","Birth year","Age (years)","Coat","Samples (n)","Reads per sample, median (range)","ASVs per sample, median"
+"H1","PIN",2010,14,"Dark bay, star",8,"52,759.0 (37,252–115,738)",798.5
+"H2","ZON",2016,8,"Light bay, star and stripe, snip",8,"51,938.0 (37,856– 57,439)",896.5
+"H3","UMK",2014,10,"Black, large star",8,"41,447.5 (20,515– 71,342)",554.5
+"H4","ZOS",2016,8,"Dark bay",8,"41,301.5 ( 3,716– 60,299)",598.5
+"H5","UGL",2014,10,"Dark bay",8,"38,858.5 ( 2,156– 86,431)",486.5
+"H6","BET",2018,6,"Bay, large star",8,"37,856.0 ( 1,976– 70,978)",332
+"H7","ADR",2017,7,"Black, large star, white upper lip",8,"52,851.0 ( 1,727–109,638)",578
+"H8","CUM",2019,5,"Black, small blaze, snip",8,"55,317.0 (23,473– 77,778)",694
+"H9","OSK",2009,15,"Black, stripe",8,"52,721.0 ( 6,212–110,096)",723.5
+"H10","OLI",2009,15,"Black, blaze, small snip",8,"17,023.0 ( 6,788– 50,133)",429
+"H11","ULT",2014,10,"Black, star and stripe, snip",8,"64,500.0 (15,096–187,226)",791.5
+"H12","AME",2017,7,"Black, small blaze",8,"22,767.0 ( 5,773–116,420)",391.5

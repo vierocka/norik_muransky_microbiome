@@ -1,0 +1,6 @@
+Excluded ASVs (mitochondria/chloroplast in taxonomy): 49
+Reads removed: 1522 of 4464992 (0.03%)
+Excluded ASVs (probable reagent contaminant Burkholderia-Caballeronia-Paraburkholderia): 21
+Contaminant reads removed: 55847 of 4464992 [1.25 pct]
+ASVs retained in table: 18745; sequences written: 18745
+Samples: 97

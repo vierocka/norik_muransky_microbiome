@@ -1,0 +1,4 @@
+"split","older_mares","younger_mares","majority_class_correct","rf_correct_mares","rf_permutation_p","single_family_correct_mares","single_family_permutation_p","null_rf_median","null_single_median"
+"(a) >= 15 years",2,10,10,5,0.386138613861386,7,0.871287128712871,4,9
+"(b) > 10 years",3,9,9,4,0.752475247524752,9,0.356435643564356,5,7
+"(c) median split, >= 10 years",6,6,6,5,0.811881188118812,7,0.445544554455446,7,6

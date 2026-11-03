@@ -1,0 +1,8 @@
+"analysis","estimate","p"
+"PERMANOVA marginal R2: log10 library size (after body site)",0.00786329885739729,0.059
+"PERMANOVA marginal R2: body site (after log10 library size)",0.589939214939254,0.001
+"PERMANOVA GCtS vs EtS excluding 4 samples < 4223 reads (5-7, 6-7, 7-7, 8-7)",0.189865431879556,0.001
+"LMM Shannon EtS vs GCtS excluding low-depth samples",-1.3869816145526,2.37337421350941e-08
+"LMM Shannon EtS vs GCtS adjusted for log10 library size",-1.31153490062049,5.04659346507835e-08
+"LMM Shannon: log10 library size coefficient",-0.0797563107958988,0.764681677061117
+"Spearman Shannon vs log10 library size",0.0278350515463918,0.787770958804996

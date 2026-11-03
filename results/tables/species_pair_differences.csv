@@ -1,0 +1,23 @@
+genus,taxon_1,taxon_2,diff_full_length,aligned_full_length,diff_V3V4_insert
+Staphylococcus,Staphylococcus aureus,Staphylococcus epidermidis,22,1476,3
+Staphylococcus,Staphylococcus aureus,Staphylococcus pseudintermedius,49,1510,6
+Staphylococcus,Staphylococcus aureus,Staphylococcus equorum,35,1493,7
+Staphylococcus,Staphylococcus aureus,Staphylococcus xylosus,30,1476,6
+Staphylococcus,Staphylococcus aureus,Mammaliicoccus sciuri,36,1525,14
+Staphylococcus,Staphylococcus epidermidis,Staphylococcus pseudintermedius,43,1476,7
+Staphylococcus,Staphylococcus epidermidis,Staphylococcus equorum,42,1472,8
+Staphylococcus,Staphylococcus epidermidis,Staphylococcus xylosus,35,1473,7
+Staphylococcus,Staphylococcus epidermidis,Mammaliicoccus sciuri,39,1476,13
+Staphylococcus,Staphylococcus pseudintermedius,Staphylococcus equorum,47,1492,11
+Staphylococcus,Staphylococcus pseudintermedius,Staphylococcus xylosus,44,1476,10
+Staphylococcus,Staphylococcus pseudintermedius,Mammaliicoccus sciuri,49,1491,12
+Staphylococcus,Staphylococcus equorum,Staphylococcus xylosus,14,1476,5
+Staphylococcus,Staphylococcus equorum,Mammaliicoccus sciuri,49,1473,15
+Staphylococcus,Staphylococcus xylosus,Mammaliicoccus sciuri,40,1474,14
+Streptococcus,Streptococcus equi subsp. equi,Streptococcus equi subsp. zooepidemicus,1,1475,0
+Corynebacterium,Corynebacterium glutamicum,Corynebacterium pseudotuberculosis,104,1470,16
+Corynebacterium,Corynebacterium glutamicum,Corynebacterium ulcerans,96,1487,16
+Corynebacterium,Corynebacterium glutamicum,Corynebacterium diphtheriae,98,1484,12
+Corynebacterium,Corynebacterium pseudotuberculosis,Corynebacterium ulcerans,21,1464,1
+Corynebacterium,Corynebacterium pseudotuberculosis,Corynebacterium diphtheriae,46,1458,7
+Corynebacterium,Corynebacterium ulcerans,Corynebacterium diphtheriae,43,1481,6

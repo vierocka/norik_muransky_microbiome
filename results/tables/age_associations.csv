@@ -1,0 +1,12 @@
+"analysis","estimate","ci_lo","ci_hi","p"
+"Spearman age vs mean Shannon index (all swabs; 12 mares)",0.215945777663383,-0.507077383249686,0.830162899396593,0.500257223663358
+"Spearman age vs mean number of abundant families (all swabs; 12 mares)",0,-0.680493122613365,0.804830795787184,1
+"Spearman age vs mean Shannon index (GCtS swabs; 12 mares)",0.247806630105522,-0.440117521669866,0.745547948082339,0.43741540125547
+"Spearman age vs mean number of abundant families (GCtS swabs; 12 mares)",0.104615849110224,-0.598045762062976,0.77259166634593,0.746267039026556
+"Spearman age vs mean Shannon index (EtS swabs; 12 mares)",-0.0318608524421385,-0.649895081429405,0.607829651498979,0.92169846001817
+"Spearman age vs mean number of abundant families (EtS swabs; 12 mares)",-0.0461829936012778,-0.696222552331839,0.655729826546623,0.886669129960657
+"LMM Shannon ~ site group * age(z) + (1|mare): interaction term",0.0824633100171302,-0.35450260821461,0.51942922824887,0.712321719325415
+"Smallest |rho| detectable with 12 mares (alpha 0.05, power 0.80)",0.732389290340833,NA,NA,NA
+"Families correlated with age (EtS swabs): BH-adjusted P < 0.05 (of 63)",0,NA,NA,0.897508479078603
+"Families correlated with age (GCtS swabs): BH-adjusted P < 0.05 (of 63)",0,NA,NA,0.679117400768081
+"Families correlated with age (all swabs): BH-adjusted P < 0.05 (of 63)",0,NA,NA,0.76371270125507
