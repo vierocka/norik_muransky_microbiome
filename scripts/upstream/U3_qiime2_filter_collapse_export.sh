@@ -1,6 +1,7 @@
 #!/bin/bash
 # U3 — QIIME 2: remove mitochondria/chloroplast, collapse to family and genus, export TSV tables and taxonomy.
-# Out: data/family_table.tsv, data/taxonomy_export/taxonomy.tsv
+# Its outputs are not used downstream: the files used come from U9
+# (data/taxonomy_export/taxonomy.tsv) and scripts/01_filter_organelles.sh (data/family_table.tsv, ASV table).
 qiime taxa filter-table \
   --i-table table.qza \
   --i-taxonomy taxonomy.qza \

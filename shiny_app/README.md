@@ -18,3 +18,5 @@ shiny::runApp("shiny_app")
 
 Packages: shiny, bslib, plotly, DT, arrow, dplyr, tidyr, jsonlite (prepare_data.R also needs vegan).
 Contacts: edit `CONTACT` at the top of `app.R`.
+
+The ground-vs-elevated comparison marks families that stay in the concordant set with all ALDEx2 variants as *stable* (volcano colour, table column; taxon search). Assessed for families only (script 03c).

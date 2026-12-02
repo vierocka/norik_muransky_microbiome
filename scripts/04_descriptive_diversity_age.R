@@ -5,6 +5,7 @@ suppressPackageStartupMessages({
 })
 set.seed(42)
 if (basename(getwd()) == "scripts") setwd("..")
+source("scripts/da_helpers.R")   # fam_label()
 TAB <- "results/tables"; FIG <- "results/figures"
 dir.create(TAB, showWarnings = FALSE, recursive = TRUE); dir.create(FIG, showWarnings = FALSE, recursive = TRUE)
 
@@ -96,7 +97,7 @@ write.csv(t1s, file.path(TAB, "Table2_sites.csv"), row.names = FALSE)
 tax <- read.delim("data/taxonomy_export/taxonomy.tsv", check.names = FALSE) %>%
   transmute(asv = `Feature ID`,
             phylum = str_match(Taxon, "p__([^;]+)")[, 2] %>% replace_na("Unassigned"),
-            family = str_match(Taxon, "f__([^;]+)")[, 2] %>% replace_na("Unassigned"))
+            family = fam_label(Taxon, "Unassigned"))
 rel <- sweep(asv, 2, colSums(asv), "/")
 phy <- rowsum(rel, tax$phylum[match(rownames(rel), tax$asv)])
 phy_long <- as.data.frame(t(phy)) %>% rownames_to_column("sample_id") %>%

@@ -1,5 +1,5 @@
 #!/bin/bash
-# U1 — QIIME 2: import provider-trimmed paired-end reads (adapters and primers removed by the provider).
+# U1 — QIIME 2: import provider-trimmed paired-end reads (adapters and primers removed by the provider, cutadapt 4.9).
 # Out: demux-paired.qza (quality plots used to choose the DADA2 truncation lengths)
 cd  ${SCRATCH_DIR}
 

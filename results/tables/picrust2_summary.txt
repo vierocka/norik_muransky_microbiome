@@ -7,5 +7,5 @@ ASVs retained in table: 18745; sequences written: 18745
 Samples: 97
 ASVs with predictions: 18733; mean NSTI 0.071, median 0.049; ASVs NSTI > 2 (excluded): 3
 MetaCyc pathways predicted: 567 | present in >= 10 samples (10%): 539
-Wilcoxon BH < 0.05: 351 | ALDEx2 wi.eBH < 0.05: 241 | consensus (both, same direction): 168 (EtS-higher 133, GCtS-higher 35)
-Main table (both adj. P < 0.001, |log2FC| >= 1, mean >= 0.01% in one group): 14 (EtS-higher 5, GCtS-higher 9)
+BH < 0.05: mare-level paired test (primary) 403 | swab-level Wilcoxon 351 | paired ALDEx2 288 | DESeq2 345 | concordant set (paired test, ALDEx2 and DESeq2, same direction): 207 (EtS-higher 133, GCtS-higher 74)
+Main table (concordant set, DESeq2 adj. P < 0.001, |log2FC| >= 1, mean >= 0.01% in one group): 16 (EtS-higher 5, GCtS-higher 11)

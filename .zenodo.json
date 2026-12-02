@@ -1,0 +1,17 @@
+{
+  "title": "NORMA: skin bacterial microbiota of Norik of Muráň broodmares (16S rRNA gene V3–V4) – analysis code, results and interactive atlas",
+  "upload_type": "software",
+  "description": "<p>Analysis code (QIIME 2/DADA2 upstream scripts, Snakemake downstream workflow, R and Python scripts), result tables and figures, and the code of the NORMA interactive atlas (Shiny) for the skin bacterial microbiota of 12 Norik of Muráň broodmares, eight body sites each. Raw reads: NCBI SRA BioProject PRJNA1564450 (released on publication of the article, at the latest on 24 December 2027). Atlas: https://veve-norma.share.connect.posit.cloud.</p><p>Licences: code MIT (LICENSE); data and result tables CC BY 4.0 (LICENSE-DATA).</p>",
+  "creators": [
+    {"name": "Kovacova, Viera", "orcid": "0000-0003-4581-4254"},
+    {"name": "Kačírová, Jana"},
+    {"name": "Valocký, Igor"},
+    {"name": "Styková, Eva"}
+  ],
+  "license": "MIT",
+  "keywords": ["horse", "skin microbiome", "16S rRNA gene", "Norik of Muráň", "QIIME 2", "Snakemake"],
+  "related_identifiers": [
+    {"identifier": "https://github.com/vierocka/norik_muransky_microbiome", "relation": "isSupplementTo", "scheme": "url"},
+    {"identifier": "https://www.ncbi.nlm.nih.gov/bioproject/PRJNA1564450", "relation": "isSupplementedBy", "scheme": "url"}
+  ]
+}

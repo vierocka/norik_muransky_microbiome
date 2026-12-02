@@ -3,6 +3,7 @@
 # Out: results/tables/rf_stability_*.csv (internal checks only; no independent cohort)
 suppressPackageStartupMessages({library(tidyverse); library(randomForest); library(pROC)})
 if (basename(getwd()) == "scripts") setwd("..")
+source("scripts/da_helpers.R")   # fam_label()
 TAB <- "results/tables"; set.seed(42)
 
 fam <- read.csv("data/family_relabund_abundant.csv", check.names = FALSE) %>% filter(topology != "Environment") %>%
@@ -49,9 +50,8 @@ asv <- read.delim("data/asv_table_no_mito_chloro.tsv", skip = 1, check.names = F
 colnames(asv) <- sub("_S[0-9]+$", "", colnames(asv)); asv <- as.matrix(asv[, fam$sample_id])
 tax <- read.delim("data/taxonomy_export/taxonomy.tsv", check.names = FALSE)
 tx <- tax$Taxon[match(rownames(asv), tax$`Feature ID`)]
-fn <- str_match(tx, "f__([^;]+)")[, 2] %>% str_trim()
-lab5 <- sapply(strsplit(tx, ";"), function(x) { x <- trimws(x)[1:5]; x[is.na(x)] <- "__"; paste(x, collapse = ";") })
-fk <- ifelse(is.na(fn), lab5, fn)
+fn <- fam_label(tx)
+fk <- fam_key(tx)                                              # family label as in script 02
 noise <- map_dfr(c(0.01, 0.02, 0.05, 0.10), function(s) map_dfr(1:10, function(r) {
   nz <- round(asv * exp(matrix(rnorm(length(asv), 0, s), nrow(asv))))
   fc <- rowsum(nz, fk); rel <- sweep(fc, 2, colSums(fc), "/")

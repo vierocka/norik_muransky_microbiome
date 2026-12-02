@@ -6,11 +6,14 @@ suppressPackageStartupMessages({
 D <- function(f) as.data.frame(read_parquet(file.path("data", paste0(f, ".parquet"))))
 smp <- D("samples"); fam <- D("family"); phy <- D("phylum"); pw <- D("pathway")
 ft <- D("family_tests"); gt <- D("genus_tests"); pt <- D("pathway_tests"); pm <- D("pathway_main")
+fam$family <- gsub("_", " ", fam$family)   # SILVA underscores, e.g. [Eubacterium] coprostanoligenes group
+pt$description <- gsub("&alpha;", "α", gsub("&beta;", "β", gsub("&delta;", "δ", pt$description)))   # MetaCyc HTML entities
+N_ASV <- if (file.exists("data/n_asv.txt")) as.numeric(readLines("data/n_asv.txt")) else NA
 opt <- function(f) if (file.exists(file.path("data", paste0(f, ".parquet")))) D(f) else NULL
 ST <- lapply(setNames(nm = c("diversity_beta_permanova", "diversity_alpha_tests", "rf_stability_summary",
                              "rf_baseline_single_variable", "rf_stability_roc", "rf_importance_mda",
                              "noise_stability_summary", "hopping_stability_summary", "age_associations",
-                             "rf_site_age_summary")), opt)
+                             "rf_site_age_summary", "diversity_sensitivity_no_dorsum", "site_level_summary")), opt)
 EXPL <- as.numeric(readLines("data/pcoa_explained.txt"))
 TAXA <- D("taxa_index"); TAXA_DS <- open_dataset("data/taxa.parquet")   # all ranks, phylum to species
 TAXA$raw <- sub(".*; ", "", TAXA$lineage)
@@ -23,10 +26,11 @@ ALIAS <- list(ecoli = "Escherichia-Shigella", escherichiacoli = "Escherichia-Shi
               paeruginosa = "Pseudomonas", kpneumoniae = "Klebsiella", strepequi = "Streptococcus",
               sequi = "Streptococcus", rhodococcusequi = "Rhodococcus", requi = "Rhodococcus",
               propionibacterium = "Cutibacterium", pacnes = "Cutibacterium", cacnes = "Cutibacterium")
-# taxa with 341F/805R primer mismatches (scripts/05b_primer_check.py): likely under-represented
-UNDER <- c(Euryarchaeota = "archaea", Halobacterota = "archaea", Thermoplasmatota = "archaea",
-           Crenarchaeota = "archaea", Nanoarchaeota = "archaea", Cutibacterium = "Cutibacterium", Propionibacteriaceae = "Propionibacteriaceae",
-           Chlamydia = "Chlamydiae", Chlamydiae = "Chlamydiae")
+# taxa with 341F/805R primer mismatches in scripts/05b_primer_check.py (one type-strain sequence each):
+# Methanobrevibacter smithii (Euryarchaeota), Methanosarcina mazei (Halobacterota), Cutibacterium acnes, Chlamydia psittaci
+UNDER <- c(Euryarchaeota = "Euryarchaeota (Methanobrevibacter smithii; 1 mismatch to 341F)",
+           Halobacterota = "Halobacterota (Methanosarcina mazei; 1 mismatch to 341F)",
+           Cutibacterium = "Cutibacterium (C. acnes; 1 mismatch to 805R)", Chlamydia = "Chlamydia (C. psittaci; 2 mismatches to 341F)")
 RANK_COL <- c(phylum = "#6c757d", class = "#8e44ad", order = "#2980b9", family = "#16a085", genus = "#d35400",
               species = "#c0392b")
 EXAMPLES <- c("Deinococcus", "Staphylococcaceae", "Corynebacterium", "Macrococcus", "Clostridia", "Moraxellaceae")
@@ -38,13 +42,13 @@ CONTACT <- list(GitHub = "https://github.com/vierocka", ORCID = "https://orcid.o
 
 ICON <- list(   # simple line icons (original), 96 px
   search = '<svg viewBox="0 0 96 96" width="96" height="96"><circle cx="40" cy="40" r="24" fill="#eaf3fb" stroke="#1f4e79" stroke-width="6"/><line x1="58" y1="58" x2="82" y2="82" stroke="#1f4e79" stroke-width="9" stroke-linecap="round"/><text x="40" y="47" font-size="18" text-anchor="middle" fill="#1f4e79" font-style="italic">E.c.</text></svg>',
-  compare = '<svg viewBox="0 0 96 96" width="96" height="96"><line x1="10" y1="84" x2="88" y2="84" stroke="#555" stroke-width="3"/><rect x="18" y="40" width="22" height="44" rx="3" fill="#2E8B57"/><rect x="56" y="18" width="22" height="66" rx="3" fill="#C0392B"/><circle cx="29" cy="30" r="4" fill="#2E8B57"/><circle cx="67" cy="10" r="4" fill="#C0392B"/></svg>',
+  compare = '<svg viewBox="0 0 96 96" width="96" height="96"><line x1="10" y1="84" x2="88" y2="84" stroke="#555" stroke-width="3"/><rect x="18" y="40" width="22" height="44" rx="3" fill="#0072B2"/><rect x="56" y="18" width="22" height="66" rx="3" fill="#E69F00"/><circle cx="29" cy="30" r="4" fill="#0072B2"/><circle cx="67" cy="10" r="4" fill="#E69F00"/></svg>',
   mare = '<svg viewBox="0 0 96 96" width="96" height="96"><path d="M14,40 C16,30 24,20 30,14 L32,8 L35,14 C42,22 48,34 58,36 L76,36 C84,36 88,44 88,58 L84,58 C83,52 82,48 80,46 L80,62 L82,80 L76,80 L74,62 L70,56 L46,56 L42,64 L42,80 L36,80 L36,62 C30,52 26,44 22,46 L16,48 C12,46 12,43 14,40 Z" fill="#e3d3bf" stroke="#8a7560" stroke-width="2.5"/><circle cx="62" cy="62" r="20" fill="none" stroke="#1f4e79" stroke-width="5"/><line x1="76" y1="76" x2="90" y2="90" stroke="#1f4e79" stroke-width="7" stroke-linecap="round"/></svg>',
   contact = '<svg viewBox="0 0 96 96" width="96" height="96"><circle cx="48" cy="34" r="16" fill="#eaf3fb" stroke="#1f4e79" stroke-width="5"/><path d="M18,84 C20,62 34,54 48,54 C62,54 76,62 78,84 Z" fill="#eaf3fb" stroke="#1f4e79" stroke-width="5"/></svg>')
 
 SITES <- c("Muzzle", "Left front pastern", "Ventral abdomen", "Udder", "Forehead", "Neck", "Pectoral area", "Dorsum")
 GROUP <- setNames(rep(c("Ground contact", "Elevated"), each = 4), SITES)
-GCOL <- c("Ground contact" = "#2E8B57", "Elevated" = "#C0392B")
+GCOL <- c("Ground contact" = "#0072B2", "Elevated" = "#E69F00")   # as Fig. 2 and Fig. 4 of the manuscript
 smp$site <- factor(smp$site, SITES); smp$mare <- factor(smp$mare, paste0("H", 1:12))
 MARES <- levels(smp$mare)
 mare_info <- smp %>% group_by(mare) %>% summarise(age = first(age), birth_year = first(birth_year), coat = first(coat), other = first(other_disease),
@@ -106,8 +110,8 @@ horse_svg <- function(vals, id, selected = NULL, lab = "", digits = 1) {
     sprintf('<text x="330" y="45" font-size="12">%s</text><text x="510" y="45" font-size="12" text-anchor="end">%s</text>',
             formatC(rng[1], format = "f", digits = digits), formatC(rng[2], format = "f", digits = digits)),
     sprintf('<text x="420" y="14" font-size="12" text-anchor="middle">%s</text>', htmltools::htmlEscape(lab)),
-    '<circle cx="40" cy="20" r="7" fill="white" stroke="#2E8B57" stroke-width="3"/><text x="52" y="24" font-size="12">ground contact</text>',
-    '<circle cx="40" cy="42" r="7" fill="white" stroke="#C0392B" stroke-width="3"/><text x="52" y="46" font-size="12">elevated</text>',
+    '<circle cx="40" cy="20" r="7" fill="white" stroke="#0072B2" stroke-width="3"/><text x="52" y="24" font-size="12">ground contact</text>',
+    '<circle cx="40" cy="42" r="7" fill="white" stroke="#E69F00" stroke-width="3"/><text x="52" y="46" font-size="12">elevated</text>',
     '</svg>'))
 }
 
@@ -137,18 +141,20 @@ round_df <- function(d) { for (c in names(d)) if (is.numeric(d[[c]])) d[[c]] <- 
 
 # comparison tables (x = log2 fold change elevated / ground contact)
 CMP <- list(
-  Families = ft %>% transmute(name = family, group = class, log2FC = -log2FC_GCtS_over_EtS,
+  Families = ft %>% transmute(name = gsub("_", " ", family), group = class, log2FC = -log2FC_GCtS_over_EtS,
                               mean_ground = mean_GCtS_pct, mean_elevated = mean_EtS_pct, paired_p_adj, aldex_p_adj = aldex_wi_p_adj,
                               deseq2_p_adj, mares_ground_higher = mares_GCtS_higher, consensus = consensus_sig == "TRUE",
-                              primary = primary_sig == "TRUE"),
-  Genera = gt %>% transmute(name = genus, group = family, log2FC = -log2FC_GCtS_over_EtS,
+                              primary = primary_sig == "TRUE", stable = stable_all_variants %in% c(TRUE, "TRUE")),
+  Genera = gt %>% transmute(name = gsub("_", " ", genus), group = family, log2FC = -log2FC_GCtS_over_EtS,
                             mean_ground = mean_GCtS_pct, mean_elevated = mean_EtS_pct, paired_p_adj, aldex_p_adj = aldex_wi_p_adj,
                             deseq2_p_adj, mares_ground_higher = mares_GCtS_higher, consensus = consensus_sig == "TRUE",
-                              primary = primary_sig == "TRUE"),
+                              primary = primary_sig == "TRUE", stable = FALSE),
   Pathways = pt %>% transmute(name = pathway, group = description, log2FC = log2FC_EtS_over_GCtS,
                               mean_ground = mean_GCtS_pct, mean_elevated = mean_EtS_pct, paired_p_adj, aldex_p_adj = aldex_wi_p_adj,
                               deseq2_p_adj, mares_ground_higher = 12 - mares_EtS_higher, consensus = consensus_sig == "TRUE",
-                              primary = primary_sig == "TRUE"))
+                              primary = primary_sig == "TRUE", stable = FALSE))
+STABLE_LAB <- "Stable (concordant with all ALDEx2 variants)"; CONC_LAB <- "Concordant set (paired test + ALDEx2 + DESeq2)"
+SIG_COLS <- setNames(c("#bbbbbb", "#7fa7c9", "#1f4e79", "#E69F00"), c("Not significant", "Paired test, not concordant", CONC_LAB, STABLE_LAB))
 
 # ---------------------------------------------------------------- UI
 metric_inputs <- function(id) tagList(
@@ -199,7 +205,7 @@ ui <- page_navbar(id = "nav", fillable = FALSE,
               HTML(ICON[[x[2]]]), span(class = "home-card-label", x[3]), span(class = "home-card-sub", x[4])))),
       uiOutput("home_stats"))),
   nav_panel("Body map",
-    layout_sidebar(sidebar = sidebar(width = 230, metric_inputs("g"), helpText("Click a body site.")),
+    layout_sidebar(sidebar = sidebar(width = 230, metric_inputs("g"), helpText("Click a body site. Observed ASVs: rarefied to 4,223 reads; four udder swabs with fewer reads have no value.")),
       layout_columns(col_widths = c(6, 6),
         card(card_header(textOutput("g_title")), uiOutput("g_horse")),
         card(card_header("All sites"), plotlyOutput("g_box", height = 330))),
@@ -220,7 +226,7 @@ ui <- page_navbar(id = "nav", fillable = FALSE,
         radioButtons("mare", NULL, setNames(MARES, paste0(MARES, " (", mare_info$age, " y)"))), metric_inputs("m")),
       layout_columns(col_widths = c(3, 3, 3, 3), fill = FALSE,
         value_box("Age", textOutput("m_age")), value_box("Born", textOutput("m_born")),
-        value_box("Reads", textOutput("m_reads")), value_box("Mean Shannon", textOutput("m_sh"))),
+        value_box("Reads (sum of 8 swabs)", textOutput("m_reads")), value_box("Mean Shannon", textOutput("m_sh"))),
       layout_columns(col_widths = c(5, 7),
         card(card_header(textOutput("m_coat")), uiOutput("m_horse")),
         card(card_header("Composition by body site"), plotlyOutput("m_stack", height = 360))),
@@ -254,7 +260,9 @@ ui <- page_navbar(id = "nav", fillable = FALSE,
       card(card_header("Stability to noise and index swapping"), plotlyOutput("s_stab", height = 320))),
     layout_columns(col_widths = c(6, 6),
       card(card_header("Alpha diversity tests"), DTOutput("s_alpha")),
-      card(card_header("Age"), DTOutput("s_age")))),
+      card(card_header("Age"), DTOutput("s_age"))),
+    helpText("GCtS, ground-contact sites (muzzle, left front pastern, ventral abdomen, udder); EtS, elevated sites ",
+             "(forehead, neck, pectoral area, dorsum). Values are taken from the result tables of the analysis (Additional file 1 of the article; results/tables/ in the code repository).")),
   nav_spacer(),
   nav_item(tags$small("12 mares × 8 sites · 16S V3–V4 · QIIME 2 / PICRUSt2"))
 )
@@ -277,8 +285,9 @@ server <- function(input, output, session) {
     } else nav_select("nav", input$go)
   })
   output$home_stats <- renderUI({
-    st <- c(Mares = 12, Swabs = nrow(smp), `Body sites` = 8, ASVs = sum(TAXA$n_asv[TAXA$rank == "phylum"]),
-            Families = sum(TAXA$rank == "family"), Genera = sum(TAXA$rank == "genus"), Pathways = nrow(pt))
+    st <- c(Mares = 12, Swabs = nrow(smp), `Body sites` = 8, ASVs = N_ASV,
+            `SILVA families` = sum(TAXA$rank == "family"), `SILVA genera` = sum(TAXA$rank == "genus"),
+            `Pathways (≥10% of swabs)` = nrow(pt))
     div(class = "home-stats", lapply(names(st), function(n) div(class = "home-stat",
       span(class = "home-stat-n", format(st[[n]], big.mark = " ")), span(class = "home-stat-label", n))))
   })
@@ -288,7 +297,7 @@ server <- function(input, output, session) {
 
   # ---- body map (herd)
   g_vals <- reactive({ v <- metric_values(input$g_metric, input$g_family)
-    tapply(v[smp$sample_id], smp$site, mean) })
+    tapply(v[smp$sample_id], smp$site, mean, na.rm = TRUE) })   # observed ASVs: 4 udder swabs < 4,223 reads have no value
   output$g_title <- renderText(paste("Mean per site:", metric_label(input$g_metric, input$g_family)))
   output$g_horse <- renderUI(horse_svg(as.list(g_vals()), "g_click", g_site(), metric_label(input$g_metric, input$g_family),
                                        digits = if (input$g_metric == "Observed ASVs") 0 else 2))
@@ -314,10 +323,9 @@ server <- function(input, output, session) {
   cmp <- reactive(CMP[[req(input$cmp_tab)]])
   output$c_volcano <- renderPlotly({
     d <- cmp() %>% mutate(y = -log10(pmax(paired_p_adj, 1e-30)),
-                          col = factor(ifelse(consensus, "Concordant set (paired test + ALDEx2 + DESeq2)",
-                                              ifelse(primary, "Paired test only", "Not significant")),
-                                       levels = c("Not significant", "Paired test only", "Concordant set (paired test + ALDEx2 + DESeq2)")))
-    plot_ly(d, x = ~log2FC, y = ~y, color = ~col, colors = c("#bbbbbb", "#7fa7c9", "#1f4e79"), key = ~name, source = "volc",
+                          col = droplevels(factor(ifelse(stable, STABLE_LAB, ifelse(consensus, CONC_LAB,
+                                              ifelse(primary, "Paired test, not concordant", "Not significant"))), levels = names(SIG_COLS))))
+    plot_ly(d, x = ~log2FC, y = ~y, color = ~col, colors = SIG_COLS[levels(d$col)], key = ~name, source = "volc",
             type = "scatter", mode = "markers", marker = list(size = 8, opacity = 0.75),
             text = ~paste0(name, if (input$cmp_tab == "Pathways") paste0("<br>", group) else "",
                            "<br>log2(elevated/ground) ", round(log2FC, 2), "<br>paired adj. P ", signif(paired_p_adj, 2)),
@@ -338,7 +346,7 @@ server <- function(input, output, session) {
                      marker = list(color = GCOL)) %>% layout(title = list(text = nm, font = list(size = 13)),
                                                              yaxis = list(title = "Mean relative abundance (%)")))
     }
-    v <- if (tab == "Families") fam_w %>% filter(family == nm) %>% select(sample_id, pct) else
+    v <- if (tab == "Families") fam_w %>% filter(gsub("_", " ", family) == nm) %>% select(sample_id, pct) else
       pw %>% filter(pathway == nm) %>% select(sample_id, pct)
     d <- smp %>% left_join(v, by = "sample_id") %>% mutate(pct = coalesce(pct, 0))
     pm_ <- d %>% group_by(mare, group) %>% summarise(pct = mean(pct), .groups = "drop") %>%
@@ -354,17 +362,19 @@ server <- function(input, output, session) {
              yaxis = list(title = "Relative abundance (%)"),
              xaxis2 = list(categoryorder = "array", categoryarray = SITES))
   })
-  output$c_tab <- renderDT(dt(round_df(cmp() %>% arrange(!consensus, !primary, paired_p_adj)),
+  output$c_tab <- renderDT(dt(round_df(cmp() %>% arrange(!stable, !consensus, !primary, paired_p_adj) %>%
+                                         { if (input$cmp_tab == "Families") . else select(., -stable) }),
                               colnames = c("Name", if (input$cmp_tab == "Pathways") "Description" else
                                 if (input$cmp_tab == "Genera") "Family" else "Class", "log2FC (elev./ground)",
                                 "Mean % ground", "Mean % elevated", "Paired adj. P", "ALDEx2 adj. P", "DESeq2 adj. P",
-                                "Mares higher at ground", "Concordant set", "Paired test")))
+                                "Mares higher at ground", "Concordant set", "Paired test",
+                                if (input$cmp_tab == "Families") "Stable (all ALDEx2 variants)")))
 
   # ---- per mare
   mi <- reactive(mare_info %>% filter(mare == input$mare))
   output$m_age <- renderText(paste(mi()$age, "years")); output$m_born <- renderText(mi()$birth_year)
   output$m_reads <- renderText(format(mi()$reads, big.mark = " ")); output$m_sh <- renderText(round(mi()$shannon, 2))
-  output$m_coat <- renderText(paste0(input$mare, " · ", mi()$coat, if (mi()$other != "none") paste0(" · ", mi()$other) else ""))
+  output$m_coat <- renderText(paste0(input$mare, " · ", mi()$coat, " (farm record)", if (mi()$other != "none") paste0(" · ", mi()$other) else ""))
   m_rows <- reactive(smp %>% filter(mare == input$mare))
   output$m_horse <- renderUI({
     r <- m_rows(); v <- metric_values(input$m_metric, input$m_family, r)
@@ -443,18 +453,27 @@ server <- function(input, output, session) {
     fam_ids <- TAXA[TAXA$rank == "family" & (startsWith(TAXA$lineage, lin) | startsWith(lin, TAXA$lineage)), ]
     gen_ids <- TAXA[TAXA$rank == "genus" & (startsWith(TAXA$lineage, lin) | startsWith(lin, TAXA$lineage)), ]
     sig <- function(d) d[d$primary_sig %in% c(TRUE, "TRUE"), ]
-    f_ <- sig(ft[ft$family %in% fam_ids$raw, ]); g_ <- sig(gt[sub(".*: ", "", gt$genus) %in% gen_ids$raw, ])
+    sp <- function(x) gsub("_", " ", x)
+    fam_keys <- ifelse(fam_ids$raw == "uncultured", fam_ids$name, fam_ids$raw)      # e.g. "Gaiellales (uncultured family)"
+    below <- c(t$raw, TAXA$raw[TAXA$rank %in% c("class", "order") & startsWith(TAXA$lineage, paste0(lin, "; "))])
+    un <- grepl(" \\(family unassigned\\)$", ft$family) &                         # e.g. "Bacilli (family unassigned)"
+      sub(" \\(family unassigned\\)$", "", ft$family) %in% below & t$rank %in% c("phylum", "class", "order")
+    f_ <- sig(ft[sp(ft$family) %in% fam_keys | un, ])
+    g_ <- sig(if (t$rank %in% c("genus", "species")) gt[sp(sub(".*: ", "", gt$genus)) %in% gen_ids$raw &
+                                                       sp(gt$family) %in% c(fam_keys, sp(fam_ids$raw)), ] else
+              gt[sp(gt$family) %in% fam_keys, ])                                    # all tested genera of these families
     bind_rows(
-      if (nrow(f_)) tibble(level = "family", taxon = f_$family, mean_ground = f_$mean_GCtS_pct, mean_elevated = f_$mean_EtS_pct,
+      if (nrow(f_)) tibble(level = "family", taxon = sp(f_$family), mean_ground = f_$mean_GCtS_pct, mean_elevated = f_$mean_EtS_pct,
                            higher_at = ifelse(f_$higher_at == "GCtS", "ground contact", "elevated"),
                            mares = ifelse(f_$higher_at == "GCtS", f_$mares_GCtS_higher, 12 - f_$mares_GCtS_higher),
                            paired_p_adj = f_$paired_p_adj, aldex2_p_adj = f_$aldex_wi_p_adj, deseq2_p_adj = f_$deseq2_p_adj,
-                           concordant = ifelse(f_$consensus_sig %in% c(TRUE, "TRUE"), "yes", "no")),
-      if (nrow(g_)) tibble(level = "genus", taxon = g_$genus, mean_ground = g_$mean_GCtS_pct, mean_elevated = g_$mean_EtS_pct,
+                           concordant = ifelse(f_$consensus_sig %in% c(TRUE, "TRUE"), "yes", "no"),
+                           stable = ifelse(f_$stable_all_variants %in% c(TRUE, "TRUE"), "yes", "no")),
+      if (nrow(g_)) tibble(level = "genus", taxon = sp(g_$genus), mean_ground = g_$mean_GCtS_pct, mean_elevated = g_$mean_EtS_pct,
                            higher_at = ifelse(g_$higher_at == "GCtS", "ground contact", "elevated"),
                            mares = ifelse(g_$higher_at == "GCtS", g_$mares_GCtS_higher, 12 - g_$mares_GCtS_higher),
                            paired_p_adj = g_$paired_p_adj, aldex2_p_adj = g_$aldex_wi_p_adj, deseq2_p_adj = g_$deseq2_p_adj,
-                           concordant = ifelse(g_$consensus_sig %in% c(TRUE, "TRUE"), "yes", "no")))
+                           concordant = ifelse(g_$consensus_sig %in% c(TRUE, "TRUE"), "yes", "no"), stable = "not assessed"))
   })
   output$q_detail <- renderUI({
     t <- q_tax(); req(nrow(t)); al <- attr(q_hits(), "alias")
@@ -473,14 +492,14 @@ server <- function(input, output, session) {
              "Species names are SILVA labels for V3–V4 ASVs and are tentative: related species can be (nearly) identical in this region, and only about a third of reads have a species name."),
            {u <- UNDER[vapply(names(UNDER), function(k) grepl(k, paste(t$lineage, t$name), fixed = TRUE), logical(1))]
             if (length(u)) tags$p(class = "text-muted", style = "font-size:12px", sprintf(
-              "The primers (341F/805R) match %s imperfectly; this taxon is probably under-represented.", u[[1]]))}),
+              "In the primer check (one type-strain sequence per taxon), the primers (341F/805R) had mismatches to %s; this taxon may be under-detected.", u[[1]]))}),
       layout_columns(col_widths = c(5, 7),
         card(card_header("Mean % per body site"), uiOutput("q_horse")),
         card(card_header("By body site (points = mares)"), plotlyOutput("q_box", height = 330))),
       card(card_header("Ground-contact vs elevated sites: significant differences"),
            tags$p(class = "text-muted", style = "font-size:12px; margin-bottom:4px",
                   "Only significant differences are shown (mare-level paired test, Benjamini–Hochberg adjusted P < 0.05); ",
-                  "'Concordant set' = paired ALDEx2 and DESeq2 agree. Shown for this taxon and the families and genera above or below it. Tests were run for ",
+                  "'Concordant set' = significant with the mare-level paired test, paired ALDEx2 and DESeq2, all in the same direction; 'Stable' = families that also meet this rule with all ALDEx2 variants (summed counts with Wilcoxon and paired t-test, per-swab values; assessed for families only). Shown for this taxon and the families and genera above or below it. Tests were run for ",
                   "families and genera with >0.5% in more than four swabs."),
            DTOutput("q_sig", height = "auto")),
       navset_card_tab(
@@ -494,7 +513,7 @@ server <- function(input, output, session) {
                                    rownames = FALSE, options = list(dom = "t")))
     dt(round_df(d), options = list(dom = "Bt", scrollX = TRUE, pageLength = 50, buttons = c("copy", "csv", "excel")),
        colnames = c("Level", "Taxon", "Mean % ground", "Mean % elevated", "Higher at", "Mares (of 12)",
-                                 "Paired adj. P", "ALDEx2 adj. P", "DESeq2 adj. P", "Concordant set"))
+                                 "Paired adj. P", "ALDEx2 adj. P", "DESeq2 adj. P", "Concordant set", "Stable"))
   })
   output$q_site <- renderDT({
     d <- q_ab() %>% group_by(site, group) %>%
@@ -527,15 +546,29 @@ server <- function(input, output, session) {
     p <- plot_ly(d, x = ~pcoa1, y = ~pcoa2, type = "scatter", mode = "markers", marker = list(size = 9, opacity = 0.8),
                  text = ~paste0(mare, " · ", site, "<br>age ", age, " · Shannon ", round(shannon, 2)), hoverinfo = "text",
                  color = d[[cc]], colors = if (cc == "group") GCOL else if (cc == "age") "viridis" else NULL)
-    layout(p, xaxis = list(title = paste0("PCoA 1 (", EXPL[1], "%)")), yaxis = list(title = paste0("PCoA 2 (", EXPL[2], "%)")))
+    layout(p, xaxis = list(title = paste0("PCo1 (", EXPL[1], "%)")), yaxis = list(title = paste0("PCo2 (", EXPL[2], "%)")))
   })
-  output$s_perm <- renderDT(dt(round_df(ST$diversity_beta_permanova)))
-  output$s_alpha <- renderDT(dt(round_df(ST$diversity_alpha_tests)))
+  output$s_perm <- renderDT({
+    p <- ST$diversity_beta_permanova %>% mutate(model = gsub("horse", "mare", model))
+    nd <- ST$diversity_sensitivity_no_dorsum; sl <- ST$site_level_summary
+    extra <- bind_rows(
+      if (!is.null(sl)) sl %>% filter(analysis == "PERMANOVA body site without dorsum, R2") %>%
+        transmute(model = "body site, dorsum excluded, permutations within mare", R2 = estimate, p),
+      if (!is.null(nd)) nd %>% filter(grepl("^PERMANOVA", analysis)) %>%
+        transmute(model = "site group, dorsum excluded, permutations within mare", R2 = estimate, p),
+      if (!is.null(sl)) sl %>% filter(analysis == "betadisper by body site (permutations within mare)") %>%
+        transmute(model = "dispersion by body site (betadisper)", p))
+    dt(round_df(bind_rows(p, extra)))
+  })
+  output$s_alpha <- renderDT(dt(round_df(mutate(ST$diversity_alpha_tests, metric = recode(metric,
+    family_richness46 = "family richness (of 63 abundant families)", observed_asv_rarefied = "observed ASVs (rarefied, 4,223 reads)",
+    shannon = "Shannon index")))))
   output$s_age <- renderDT(dt(round_df(ST$age_associations)))
   output$s_base <- renderPlotly({
     b <- ST$rf_baseline_single_variable; req(b)
     acc_col <- intersect(c("loho_accuracy"), names(b)); fcol <- intersect(c("feature"), names(b))
-    b <- b %>% arrange(-.data[[acc_col]]) %>% head(10)
+    b <- b %>% filter(!grepl("^random forest", .data[[fcol]])) %>% arrange(-.data[[acc_col]]) %>% head(10)
+    b[[fcol]] <- recode(gsub("_", " ", b[[fcol]]), shannon = "Shannon index")
     rf <- ST$rf_stability_summary; rf_acc <- rf$estimate[grepl("^LOHO accuracy \\(95% CI", rf$check)][1]
     plot_ly(b, y = ~reorder(get(fcol), get(acc_col)), x = ~100 * get(acc_col), type = "bar", orientation = "h",
             marker = list(color = "#4E79A7"), text = ~paste0(round(100 * get(acc_col), 1), "%"), hoverinfo = "y+text") %>%
@@ -556,7 +589,7 @@ server <- function(input, output, session) {
     d <- bind_rows(n %>% mutate(type = "noise (CV %)"), if (!is.null(h)) h %>% mutate(type = "index swapping (%)"))
     plot_ly(d, x = ~level_pct, y = ~original_kept_min, color = ~type, colors = c("#F28E2B", "#4E79A7"),
             type = "scatter", mode = "lines+markers") %>%
-      layout(xaxis = list(title = "Level (%)", type = "log"), yaxis = list(title = "Families still differing (min of 20)",
+      layout(xaxis = list(title = "Level (%)", type = "log"), yaxis = list(title = "Concordant families retained (minimum of 20 simulations)",
              range = c(0, max(d$original_families_differing) + 1)), legend = list(orientation = "h", y = -0.25))
   })
 }

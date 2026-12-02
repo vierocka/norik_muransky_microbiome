@@ -1,4 +1,4 @@
-"variant","pathways_tested","pathways_differing","EtS_higher","GCtS_higher","shared_with_A","lost_vs_A","gained_vs_A","table3_pathways_still_differing","table3_pathways"
-"A: as used",539,168,133,35,168,0,0,14,14
-"B: + contaminant ASVs",539,163,130,33,162,6,1,14,14
-"C: + contaminant and organelle ASVs",540,160,130,30,160,8,0,14,14
+"variant","pathways_tested","pathways_differing","EtS_higher","GCtS_higher","shared_with_A","lost_vs_A","gained_vs_A","table2_pathways_still_differing","table2_pathways"
+"A: as used",539,207,133,74,207,0,0,16,16
+"B: + contaminant ASVs",539,195,130,65,194,13,1,15,16
+"C: + contaminant and organelle ASVs",540,195,130,65,192,15,3,15,16

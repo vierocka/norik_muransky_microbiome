@@ -21,7 +21,7 @@ mkdir $workdir/fatsqc_trimmo
 mkdir $workdir/trimmo
 mkdir $workdir/kraken2
 
-# Database: kraken2-build --standard --db <KRAKEN2_DB>
+# Database: kraken2-build --standard --db <KRAKEN2_DB> (standard database built 3 June 2025)
 
 # *_R1_001_trimmed.fastq.gz *_R2_001_trimmed.fastq.gz
 count=$(ls -1 $workdir/reads | grep -c "R1_001_trimmed.fq.gz")

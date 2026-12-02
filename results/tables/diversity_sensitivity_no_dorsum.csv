@@ -1,5 +1,5 @@
 "analysis","estimate","p"
-"PERMANOVA Bray–Curtis GCtS vs EtS, dorsum excluded",0.155272924749633,0.001
+"PERMANOVA Bray–Curtis GCtS vs EtS, dorsum excluded",0.154983518548731,0.001
 "LMM shannon EtS vs GCtS, dorsum excluded",-0.593023423311387,2.28504801643326e-05
 "LMM observed_asv_rarefied EtS vs GCtS, dorsum excluded",-190.697046417658,5.37831992142386e-05
-"LMM family_richness46 EtS vs GCtS, dorsum excluded",-0.173611111111094,0.910048777445157
+"LMM family_richness46 EtS vs GCtS, dorsum excluded",-0.250000000000009,0.871416337193883

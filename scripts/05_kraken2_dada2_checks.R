@@ -37,9 +37,11 @@ fams <- unique(c("Deinococcaceae", "Micrococcaceae", "Corynebacteriaceae", "Stap
                  "Hungateiclostridiaceae", cons,
                  head(read.csv(file.path(TAB, "rf_importance_mda.csv"))$family, 4)))   # + top random-forest families
 kfile <- "data/kraken2_family_pct.csv"
-if (file.exists(kfile) && !all(fams %in% read.csv(kfile)$family)) file.remove(kfile)   # rebuild for new families
-if (!file.exists(kfile)) {
-  stopifnot(file.exists(tarball))
+# data/kraken2_family_pct.csv is a cached summary of the Kraken2 reports (an input of this script in the Snakefile).
+# It is never deleted: it is rebuilt (overwritten) from the report archive only when it is missing or lacks families.
+if (!file.exists(kfile) || !all(fams %in% read.csv(kfile)$family)) {
+  if (!file.exists(tarball)) stop(kfile, " is missing or lacks families (", paste(setdiff(fams, if (file.exists(kfile))
+    read.csv(kfile)$family), collapse = ", "), "); rebuilding it needs the Kraken2 report archive ", tarball)
   kd <- tempfile(); dir.create(kd)
   untar(tarball, exdir = kd)
   reps <- list.files(kd, "_kraken2\\.report$", recursive = TRUE, full.names = TRUE)

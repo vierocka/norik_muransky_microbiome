@@ -4,7 +4,7 @@
 set -euo pipefail
 cd "$(dirname "${BASH_SOURCE[0]}")/.."
 
-source "$HOME/miniconda3/etc/profile.d/conda.sh"
+source "${CONDA_BASE:-$(conda info --base 2>/dev/null || echo "$HOME/miniconda3")}/etc/profile.d/conda.sh"
 conda activate "${PICRUST2_ENV:-$HOME/Desktop/SW/picrust2-env}"
 
 mkdir -p picrust2_input results/tables
@@ -33,14 +33,18 @@ ids = t.ids("observation")
 removed = sum(t.data(i, axis="observation").sum() for i in ids if i in excl)
 removed_c = sum(t.data(i, axis="observation").sum() for i in ids if i in contam)
 n_c = sum(i in contam for i in ids)
-# Contaminant screen: genera whose share falls with library size (Spearman vs log10 reads) and that are
-# high in the air swab are probable reagent contaminants (Salter 2014; Davis 2018).
+# Contaminant screen, inspired by the frequency method of decontam (Davis 2018) and by reagent contaminants falling with
+# input DNA (Salter 2014): genera whose share falls with library size (Spearman vs log10 reads) and that are high in the
+# air swab. Library size is only a proxy for DNA input (decontam uses DNA concentration) and no extraction blanks were
+# processed (the PCR no-template controls gave no reads), so the screen is inferential: it flags candidates, it does
+# not prove contamination.
 import numpy as np
 from scipy.stats import spearmanr
+sys.path.insert(0, "scripts"); from taxlabels import fam_label
 from collections import defaultdict
 def glab(s):
-    f = re.search(r"f__([^;]+)", s); g = re.search(r"g__([^;]+)", s)
-    return f"{f.group(1).strip() if f else 'unassigned family'} / {g.group(1).strip() if g else 'genus unassigned'}"
+    g = re.search(r"g__([^;]+)", s)
+    return f"{fam_label(s, 'unassigned family')} / {g.group(1).strip() if g else 'genus unassigned'}"
 smp = list(t.ids()); env_i = [k for k, x in enumerate(smp) if x.split("_")[0] == "1"][0]
 skin_i = [k for k in range(len(smp)) if k != env_i]
 gen = defaultdict(lambda: np.zeros(len(smp)))

@@ -50,7 +50,8 @@ hypothesis-generating.
 |---|---|
 | October 2024 | Sampling of 12 mares (8 body sites each) |
 | 2025–2026 | Sequencing, processing and statistical analysis |
-| 2026 | Manuscript (in preparation), public data release, NORMA atlas |
+| 2026 | Manuscript (in preparation), NORMA atlas, code and processed data on GitHub |
+| on publication, at the latest 24 December 2027 | Raw reads public in the NCBI SRA (BioProject PRJNA1564450) |
 | 2027 onward | Phases 2–5 (above), subject to funding and partners |
 
 ## How — working principles
@@ -79,5 +80,4 @@ hypothesis-generating.
 | explore the data interactively | [NORMA atlas online](https://veve-norma.share.connect.posit.cloud), or locally `shiny::runApp("shiny_app")` |
 | understand a method or find its script | [METHODS.md](METHODS.md) |
 | rerun the analysis | [README.md](README.md#reproduce) |
-| see how the analysis developed | [chronological_notes.txt](chronological_notes.txt) |
-| download raw reads | NCBI SRA, BioProject [accession to be added] |
+| download raw reads | NCBI SRA, BioProject PRJNA1564450 (released on publication of the article, at the latest on 24 December 2027) |

@@ -1,0 +1,3 @@
+run,max_merged_length_nt,median_pct_passed_filter,median_pct_input_merged,iqr_pct_input_merged,median_pct_merged_of_denoised,median_nonchimeric_reads_skin,n_asv,asv_len_min,asv_len_median,asv_len_max,n_asv_gt_418
+220_210,418,77.20500000000001,35.900000000000006,28.0-45.2,49.429399344960686,24357.5,7646,220,404.0,418,0
+225_220,433,76.15,66.91,59.2-70.5,91.16732272766093,46574.5,18815,231,422.0,431,11738

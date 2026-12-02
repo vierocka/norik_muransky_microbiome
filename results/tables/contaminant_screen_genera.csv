@@ -30,11 +30,11 @@ family_genus,mean_pct_skin,pct_environmental_swab,spearman_rho_vs_log10_library_
 "Micrococcaceae / genus unassigned",0.1560,0.232,-0.2082,4.180e-02,1.069e-01,FALSE
 "Streptococcaceae / Streptococcus",0.4082,0.232,-0.2072,4.278e-02,1.069e-01,FALSE
 "Planococcaceae / Kurthia",0.2813,0.000,-0.2049,4.520e-02,1.101e-01,FALSE
-"uncultured / uncultured",0.3490,0.116,-0.1947,5.732e-02,1.361e-01,FALSE
-"Microbacteriaceae / Curtobacterium",0.1616,0.000,-0.1928,5.979e-02,1.385e-01,FALSE
-"Xanthobacteraceae / uncultured",0.1720,0.000,-0.1891,6.497e-02,1.470e-01,FALSE
-"Staphylococcaceae / Jeotgalicoccus",0.4392,0.000,-0.1788,8.141e-02,1.799e-01,FALSE
-"Aerococcaceae / Aerococcus",0.2343,0.387,-0.1698,9.817e-02,2.027e-01,FALSE
+"Microbacteriaceae / Curtobacterium",0.1616,0.000,-0.1928,5.979e-02,1.420e-01,FALSE
+"Xanthobacteraceae / uncultured",0.1720,0.000,-0.1891,6.497e-02,1.505e-01,FALSE
+"Staphylococcaceae / Jeotgalicoccus",0.4392,0.000,-0.1788,8.141e-02,1.841e-01,FALSE
+"Aerococcaceae / Aerococcus",0.2343,0.387,-0.1698,9.817e-02,2.041e-01,FALSE
+"Gaiellales (uncultured family) / uncultured",0.1351,0.000,-0.1695,9.884e-02,2.041e-01,FALSE
 "Rikenellaceae / Rikenellaceae_RC9_gut_group",0.1581,0.000,-0.1608,1.175e-01,2.375e-01,FALSE
 "Oscillospiraceae / UCG-005",0.2286,0.000,-0.1587,1.224e-01,2.416e-01,FALSE
 "Sphingobacteriaceae / Pedobacter",0.2247,0.000,-0.1578,1.246e-01,2.416e-01,FALSE
@@ -84,8 +84,8 @@ family_genus,mean_pct_skin,pct_environmental_swab,spearman_rho_vs_log10_library_
 "Alcaligenaceae / Paenalcaligenes",0.1826,0.000,0.1401,1.735e-01,3.110e-01,FALSE
 "Aerococcaceae / Facklamia",0.7043,0.387,0.1406,1.717e-01,3.110e-01,FALSE
 "Peptostreptococcales-Tissierellales / Tissierella",0.3335,0.000,0.1409,1.710e-01,3.110e-01,FALSE
-"Rhodobacteraceae / genus unassigned",0.2302,0.000,0.1748,8.843e-02,1.867e-01,FALSE
-"Nocardioidaceae / Aeromicrobium",0.1909,0.000,0.1770,8.452e-02,1.825e-01,FALSE
+"Rhodobacteraceae / genus unassigned",0.2302,0.000,0.1748,8.843e-02,1.909e-01,FALSE
+"Nocardioidaceae / Aeromicrobium",0.1909,0.000,0.1770,8.452e-02,1.867e-01,FALSE
 "Saccharimonadaceae / genus unassigned",0.2182,0.000,0.2420,1.751e-02,4.891e-02,FALSE
 "Pseudonocardiaceae / Saccharomonospora",0.1228,0.000,0.2580,1.116e-02,3.313e-02,FALSE
 "Hungateiclostridiaceae / Fastidiosipila",0.1127,0.000,0.2852,4.857e-03,1.648e-02,FALSE

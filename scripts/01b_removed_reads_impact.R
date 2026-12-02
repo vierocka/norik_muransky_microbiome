@@ -33,9 +33,8 @@ print(site_tab)
 analyse <- function(cnt, label) {
   cnt <- cnt[, meta$sample_id]
   tx <- taxof(rownames(cnt))
-  lab5 <- sapply(strsplit(tx, ";"), function(x) { x <- trimws(x)[1:5]; x[is.na(x)] <- "__"; paste(x, collapse = ";") })
-  fn <- str_match(tx, "f__([^;]+)")[, 2] %>% str_trim()
-  fk <- ifelse(is.na(fn), lab5, fn)
+  fn <- fam_label(tx)
+  fk <- fam_key(tx)                                            # family label as in script 02
   fc <- rowsum(cnt, fk); rel <- sweep(fc, 2, colSums(fc), "/")
   keep <- rowSums(rel > 0.005) > 4
   cm <- rbind(fc[keep, ], Other = colSums(fc[!keep, , drop = FALSE]))      # same rules as script 03 (concordant set)

@@ -2,10 +2,9 @@
 """06c — Family-level pathway contributions: EC contributions summed per family, then pathway_pipeline.py.
 Exact because contributions are linear in EC abundances (verified by 06d) | Out: EC_metagenome_out/pred_metagenome_contrib_family.tsv.gz"""
 import gzip, re, sys, pandas as pd
+from taxlabels import fam_label
 tax = pd.read_csv("data/taxonomy_export/taxonomy.tsv", sep="\t", index_col=0)["Taxon"]
-def fam(t):
-    m = re.search(r"f__([^;]+)", t); return m.group(1).strip() if m else "Unassigned"
-famof = tax.map(fam).to_dict()
+famof = tax.map(fam_label).to_dict()
 src = "picrust2_output/EC_metagenome_out/pred_metagenome_contrib.tsv.gz"
 parts, abun = [], []
 for ch in pd.read_csv(src, sep="\t", chunksize=5_000_000,

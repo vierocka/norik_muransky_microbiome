@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # 06d — Check of the family-level contribution shortcut (06c): ASV-level contributions on 8 swabs, summed per family.
 # Out: picrust2_output/asv_subset_check/, results/tables/picrust2_family_vs_asv_check.csv
-cd "$(dirname "$0")/.."; source "$HOME/miniconda3/etc/profile.d/conda.sh"; conda activate "$HOME/Desktop/SW/picrust2-env"
+cd "$(dirname "$0")/.."; source "${CONDA_BASE:-$(conda info --base 2>/dev/null || echo "$HOME/miniconda3")}/etc/profile.d/conda.sh"; conda activate "${PICRUST2_ENV:-$HOME/Desktop/SW/picrust2-env}"
 O=picrust2_output/asv_subset_check; rm -rf $O; mkdir -p $O
 S="2-1_S34 3-2_S43 4-3_S52 5-4_S61 6-5_S70 7-6_S79 8-7_S88 9-8_S97"
 echo "START $(date)"
@@ -12,7 +12,8 @@ python3 - <<'PY'
 import re, pandas as pd, numpy as np
 O="picrust2_output/asv_subset_check"
 tax=pd.read_csv("data/taxonomy_export/taxonomy.tsv",sep="\t",index_col=0)["Taxon"]
-fam=tax.map(lambda t:(re.search(r"f__([^;]+)",t).group(1).strip() if re.search(r"f__([^;]+)",t) else "Unassigned")).to_dict()
+import sys; sys.path.insert(0, "scripts"); from taxlabels import fam_label
+fam=tax.map(fam_label).to_dict()
 a=pd.read_csv(f"{O}/pathways/path_abun_contrib.tsv.gz",sep="\t")
 a["family"]=a["taxon"].map(fam).fillna("Unassigned")
 a=a.groupby(["sample","function","family"],as_index=False)["taxon_function_abun"].sum()

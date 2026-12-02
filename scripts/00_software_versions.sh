@@ -28,7 +28,7 @@ if [ "${1:-}" != "" ] && [ -d "$1" ]; then
   add "read QC (HPC)" "FastQC (reports)" "$(cat "$1"/*/fastqc_data.txt 2>/dev/null | grep -h '^##FastQC' | sort -u | awk '{print $2}' | tr '\n' ' ')" "fastqc_data.txt"
 fi
 add "classification check (HPC)" "Kraken2" "$(grep -ohE 'Kraken2/[0-9][^ ]*' scripts/upstream/U5_kraken2_run2_hpc.sh | head -1 | cut -d/ -f2)" "module bio/Kraken2 (U4/U5)"
-add "classification check (HPC)" "Kraken2 standard database" "build date not recorded" "kraken2-build --standard (U4/U5)"
+add "classification check (HPC)" "Kraken2 standard database" "built 3 June 2025" "kraken2-build --standard (U4/U5)"
 add "not used for analysis" "Trimmomatic (called without trimming steps)" "$(grep -ohE 'Trimmomatic/[0-9.]+' scripts/upstream/U4_kraken2_run1_hpc.sh | head -1 | cut -d/ -f2)" "module in U4"
 
 # ---- PICRUSt2 environment

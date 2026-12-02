@@ -3,7 +3,7 @@
 # Out: picrust2_removed/ (pathway tables for variants A, B, C; analysed in 07b)
 set -euo pipefail
 cd "$(dirname "${BASH_SOURCE[0]}")/.."
-source "$HOME/miniconda3/etc/profile.d/conda.sh"
+source "${CONDA_BASE:-$(conda info --base 2>/dev/null || echo "$HOME/miniconda3")}/etc/profile.d/conda.sh"
 conda activate "${PICRUST2_ENV:-$HOME/Desktop/SW/picrust2-env}"
 THREADS="${THREADS:-4}"; R=picrust2_removed; mkdir -p "$R"
 

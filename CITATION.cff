@@ -1,0 +1,29 @@
+cff-version: 1.2.0
+message: "If you use this code or data, please cite the article (when published) and this archive."
+title: "NORMA: skin bacterial microbiota of Norik of Muráň broodmares (16S rRNA gene V3–V4) – analysis code, results and interactive atlas"
+version: 1.0.0
+date-released: 2026-12-02
+license: MIT
+repository-code: "https://github.com/vierocka/norik_muransky_microbiome"
+url: "https://veve-norma.share.connect.posit.cloud"
+authors:
+  - family-names: Kovacova
+    given-names: Viera
+    orcid: "https://orcid.org/0000-0003-4581-4254"
+  - family-names: Kačírová
+    given-names: Jana
+  - family-names: Valocký
+    given-names: Igor
+  - family-names: Styková
+    given-names: Eva
+keywords:
+  - horse
+  - skin microbiome
+  - 16S rRNA gene
+  - Norik of Muráň
+  - QIIME 2
+  - Snakemake
+identifiers:
+  - type: url
+    value: "https://www.ncbi.nlm.nih.gov/bioproject/PRJNA1564450"
+    description: "Raw reads (NCBI SRA BioProject PRJNA1564450; released on publication, at the latest on 24 December 2027)"

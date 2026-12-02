@@ -1,0 +1,13 @@
+# PICRUSt2 environment used for scripts 01, 06, 06b, 06d (versions as in results/tables/software_versions.csv)
+#   conda env create -p ~/Desktop/SW/picrust2-env -f envs/picrust2.yaml
+name: picrust2
+channels:
+  - conda-forge
+  - bioconda
+dependencies:
+  - picrust2=2.6.3
+  - epa-ng=0.3.8
+  - gappa=0.8.5
+  - hmmer=3.4
+  - r-castor=1.8.5
+  - biom-format=2.1.17

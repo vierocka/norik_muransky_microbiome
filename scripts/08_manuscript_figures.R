@@ -1,13 +1,14 @@
 # 08 — Figures: composition, alpha diversity, PCoA, significant families/pathways, QC, stability, random forest.
-# In: results/tables/, data/ | Out: results/figures/Fig1–4, FigS1–S5 (.tiff 600 dpi, .png, .pdf)
+# In: results/tables/, data/ | Out: results/figures/Fig1–4, FigS1, FigS2, FigS4–S6 (.tiff 600 dpi, .png, .pdf; FigS3 by 05d)
 suppressPackageStartupMessages({ library(tidyverse); library(vegan); library(patchwork) })
 set.seed(42)
 if (basename(getwd()) == "scripts") setwd("..")
+source("scripts/da_helpers.R")   # fam_label()
 TAB <- "results/tables"; FIG <- "results/figures"
 dir.create(FIG, showWarnings = FALSE, recursive = TRUE)
 site_levels <- c("Muzzle", "Left front pastern", "Ventral abdomen", "Udder",
                  "Forehead", "Neck", "Pectoral area", "Dorsum")
-grp_cols <- c(GCtS = "#4E9A6B", EtS = "#C2593F")
+grp_cols <- c(GCtS = "#0072B2", EtS = "#E69F00")   # Okabe-Ito blue/orange (colour-blind safe)
 base <- theme_classic(base_size = 10, base_family = "Helvetica") +
   theme(axis.text = element_text(colour = "black"))
 th <- base + theme(axis.text.x = element_text(angle = 35, hjust = 1), legend.position = "bottom")
@@ -43,17 +44,17 @@ boxes <- tribble(
   "k",  8.25, 6.55, 3.1, 0.95, "#F5E6DC",
   "Kraken2 (standard database)\nconfidence / minimum-hit-group\nparameter sweep",
   "a",  1.75, 3.9, 3.1, 2.6, "#DCEBF5",
-  "Composition and diversity\n\nphylum / family composition\nShannon index, observed ASVs\n(mixed models, mare as\nrandom effect)\nBray–Curtis PERMANOVA\n(permutations within mare)\nsensitivity: dorsum,\nlibrary size, age",
+  "Composition and diversity\n\nphylum / family composition\nShannon index, observed ASVs\n(paired tests, mare and\nbody site as unit)\nBray–Curtis PERMANOVA\n(permutations within mare)\nsensitivity: dorsum,\nlibrary size, age",
   "b",  8.25, 3.9, 3.1, 2.6, "#DCEBF5",
-  "Family level\n\n" %+% nrow(fam) %+% " abundant families\n(>0.5% in >4 samples)\nWilcoxon + ALDEx2: " %+% sum(fam$consensus_sig) %+% " differ\nKraken2 cross-check\nrandom forest (1,000 trees)\nleave-one-horse-out:\n" %+% sprintf("%.1f%%", 100 * loho) %+% " correct",
+  "Family level\n\n" %+% nrow(fam) %+% " abundant families\n(>0.5% in >4 samples)\npaired test + ALDEx2\n+ DESeq2: " %+% sum(fam$consensus_sig) %+% " differ\nKraken2 cross-check\nrandom forest (1,000 trees)\nleave-one-horse-out:\n" %+% sprintf("%.1f%%", 100 * loho) %+% " correct",
   "c",  5.0, 3.9, 3.1, 2.6, "#E6F0DC",
-  "PICRUSt2 (exploratory)\n\n" %+% n_pred %+% " MetaCyc pathways\n≥10% prevalence: " %+% nrow(pw) %+% "\npaired test + ALDEx2\n+ DESeq2: " %+% sum(pw$consensus_sig) %+% "\nmain filter: " %+% sum(pw$main_table) %+% "\n(Table 3)",
+  "PICRUSt2 (exploratory)\n\n" %+% n_pred %+% " MetaCyc pathways\n≥10% prevalence: " %+% nrow(pw) %+% "\npaired test + ALDEx2\n+ DESeq2: " %+% sum(pw$consensus_sig) %+% "\nmain filter: " %+% sum(pw$main_table) %+% "\n(main table)",
   "o",  5.0, 1.45, 9.6, 0.75, "#FFFFFF",
-  "Outputs: Tables 1–3, Figs. 1–4; supplementary Tables S1–S7 and Figs. S2–S4"
+  "Outputs: Tables 1–3, Figs. 1–4; supplementary Tables S1–S11 and Figs. S1–S6"
 )
 boxes$label[boxes$id == "d"] <- paste0("QIIME 2: DADA2 (truncation 225 / 220 nt), amplicon sequence variants (ASVs)\n",
   "Taxonomy: naive Bayes classifier, SILVA 138\nRemoval of mitochondria / chloroplast (", n_excl, " ASVs) and of the\n",
-  "probable reagent contaminant Burkholderia-Caballeronia-Paraburkholderia (", n_cont, " ASVs) → ",
+  "putative contaminant Burkholderia-Caballeronia-Paraburkholderia (", n_cont, " ASVs) → ",
   format(as.integer(n_asv), big.mark = ","), " ASVs")
 arr <- tribble(~x, ~y, ~xend, ~yend,
   5.0, 8.7, 5.0, 8.22,  3.3, 7.5, 3.3, 7.05,  8.25, 7.5, 8.25, 7.05,
@@ -75,7 +76,7 @@ alpha <- rd("diversity_alpha_per_sample.csv") %>%
 asv <- read.delim("data/asv_table_no_mito_chloro.tsv", skip = 1, check.names = FALSE, row.names = 1)
 colnames(asv) <- sub("_S[0-9]+$", "", colnames(asv))
 tax <- read.delim("data/taxonomy_export/taxonomy.tsv", check.names = FALSE)
-famname <- str_match(tax$Taxon[match(rownames(asv), tax$`Feature ID`)], "f__([^;]+)")[, 2] %>% replace_na("Unassigned")
+famname <- fam_label(tax$Taxon[match(rownames(asv), tax$`Feature ID`)], "Unassigned")
 ids <- as.character(alpha$sample_id)
 relm <- sweep(as.matrix(asv[, ids]), 2, colSums(asv[, ids]), "/")
 famm <- rowsum(relm, famname)
@@ -136,8 +137,8 @@ famsig <- fam %>% filter(consensus_sig) %>%   # concordant set: paired test, ALD
                         TRUE ~ "K-"),
          n_dir = ifelse(higher_at == "GCtS", mares_GCtS_higher, 12 - mares_GCtS_higher),
          kr = trimws(paste0(n_dir, "/12 ", kr)),                            # mares in the same direction; Kraken2
-         label = case_when(grepl("^d__|Saccharimonadales", family) ~ "Saccharimonadales (family unassigned)",
-                           family == "uncultured" ~ "uncultured (SILVA family label)", TRUE ~ family),
+         label = str_replace_all(family, "_", " "),   # unnamed SILVA families arrive labelled by fam_label()/fam_key() (script 02)
+         label = ifelse(stable_all_variants, paste0(label, " \u25CF"), label),   # dot: stable under all ALDEx2 variants (03c)
          label = fct_reorder(label, log2FC))
 p5a <- ggplot(famsig, aes(log2FC, label, fill = higher_at)) +
   geom_col(width = .7) + geom_vline(xintercept = 0, colour = "grey40", linewidth = .3) +
@@ -156,7 +157,7 @@ p5b <- ggplot(mt, aes(log2FC_EtS_over_GCtS, label, fill = higher_at)) +
                 label = main_contributor, hjust = ifelse(log2FC_EtS_over_GCtS > 0, 0, 1)),
             size = 2.3, colour = "grey25") +
   scale_fill_manual(values = grp_cols, name = "Higher at") +
-  scale_x_continuous(expand = expansion(mult = .45)) +
+  scale_x_continuous(expand = expansion(mult = .75)) +
   labs(x = "log2 fold change (EtS / GCtS)", y = NULL, tag = "B") +
   base + theme(axis.text.y = element_text(size = 7), legend.position = "bottom")
 save_fig(p5a + p5b + plot_layout(widths = c(1, 1.25), guides = "collect") & theme(legend.position = "bottom"),
@@ -164,11 +165,10 @@ save_fig(p5a + p5b + plot_layout(widths = c(1, 1.25), guides = "collect") & them
 
 # ============================================================ Random forest
 imp <- rd("rf_importance_mda.csv") %>% slice_max(MDA, n = 10) %>%
-  left_join(fam %>% transmute(family, higher = ifelse(consensus_sig, higher_at, NA)), by = "family") %>%
-  mutate(family = ifelse(family == "uncultured", "uncultured (SILVA family label)", family),
-         family = fct_reorder(family, MDA))
+  left_join(fam %>% transmute(family, higher = ifelse(consensus_sig, higher_at, "not in concordant set")), by = "family") %>%
+  mutate(family = fct_reorder(family, MDA))
 p6a <- ggplot(imp, aes(MDA, family, fill = higher)) + geom_col(width = .7) +
-  scale_fill_manual(values = grp_cols, name = "Higher at", na.value = "grey60") +
+  scale_fill_manual(values = c(grp_cols, "not in concordant set" = "grey60"), name = "Higher at") +
   labs(x = "Mean decrease in accuracy", y = NULL, tag = "A") +
   base + theme(legend.position = "bottom")
 pdp <- rd("rf_partial_dependence_top4.csv") %>% mutate(family = factor(family, levels = unique(family)))
@@ -213,8 +213,8 @@ if (file.exists(file.path(TAB, "rf_stability_roc.csv"))) {
     scale_colour_manual(values = c(model = "grey20", `null (permuted)` = "grey65"), guide = "none") +
     scale_y_discrete(labels = c(`observed (script 04)` = "random forest (observed)")) + scale_x_continuous(limits = c(0, 1)) +
     labs(x = "Leave-one-horse-out accuracy", y = NULL, tag = "E") + base
-  save_fig((p6a | p6b) / p6c / (p6d | p6e) + plot_layout(heights = c(1, 0.8, 0.9)), "FigS5_random_forest", 11, 11.5)
-} else save_fig((p6a | p6b) / p6c + plot_layout(heights = c(1, 0.9)), "FigS5_random_forest", 10, 8)
+  save_fig((p6a | p6b) / p6c / (p6d | p6e) + plot_layout(heights = c(1, 0.8, 0.9)), "FigS6_random_forest", 11, 11.5)
+} else save_fig((p6a | p6b) / p6c + plot_layout(heights = c(1, 0.9)), "FigS6_random_forest", 10, 8)
 
 
 # ============================================================ Read quality (provider-trimmed reads)
@@ -232,7 +232,7 @@ ln <- fq %>% filter(module == "length") %>% group_by(read, x) %>% summarise(y = 
   group_by(read) %>% mutate(y = 100 * y / sum(y)) %>% filter(y > 0.05)
 pl <- ggplot(ln, aes(x, y, fill = read)) + geom_col(position = "dodge", width = 1.6) +
   scale_fill_manual(values = c(R1 = "grey20", R2 = "grey60"), name = NULL) +
-  coord_cartesian(xlim = c(200, 235)) +   # < 1 % of reads are shorter than 200 bp
+  coord_cartesian(xlim = c(200, 235)) +   # about 2 % of reads are shorter than 200 bp (see legend)
   labs(x = "Read length (bp)", y = "Reads (%)", tag = "C") + base
 rc <- read.csv("data/read_counts_raw_trimmed.csv") %>% filter(topology != "Environment") %>%
   mutate(topology = factor(trimws(topology), levels = site_levels), kept = 100 * trimmed_read_pairs / raw_read_pairs)
@@ -265,7 +265,7 @@ pc3 <- kp %>% filter((confidence == 0.1 & MinimumHitGroups == 2) | (confidence =
   ggplot(aes(topology, classified, fill = setting)) + geom_boxplot(outlier.size = .6, width = .7) +
   scale_fill_manual(values = c("Permissive (0.1 / 2)" = "grey85", "Stringent (0.33 / 5)" = "grey45"), name = "Setting") +
   coord_cartesian(ylim = c(0, 100)) + labs(x = NULL, y = "Classified reads (%)", tag = "C") + th
-save_fig((pa3 | pb3) / pc3, "FigS3_kraken2_parameters", 9, 7.5)
+save_fig((pa3 | pb3) / pc3, "FigS4_kraken2_parameters", 9, 7.5)
 cat("Figures saved\n")
 
 # ============================================================ Stability to noise and index swapping (03b)
@@ -275,8 +275,7 @@ if (file.exists(file.path(TAB, "hopping_stability_families.csv"))) {
     mutate(level = as.numeric(sub("pct_differ_noise_", "", level)), type = type)
   fs <- bind_rows(lf("noise_stability_families.csv", "Noise on counts (CV, %)"),
                   lf("hopping_stability_families.csv", "Index swapping (% of reads)")) %>%
-    mutate(family = ifelse(family == "uncultured", "uncultured (SILVA family label)", family),
-           family = fct_reorder(family, pct, .fun = mean), level = factor(level, levels = sort(unique(level))),
+    mutate(family = fct_reorder(gsub("_", " ", family), pct, .fun = mean), level = factor(level, levels = sort(unique(level))),
            type = factor(type, levels = c("Noise on counts (CV, %)", "Index swapping (% of reads)")),
            higher = ifelse(original_higher_at == "GCtS", "GCtS", "EtS"))
   p7a <- ggplot(fs, aes(level, family, fill = pct)) + geom_tile(colour = "white") +
@@ -293,5 +292,5 @@ if (file.exists(file.path(TAB, "hopping_stability_families.csv"))) {
     facet_wrap(~type, scales = "free_x") + scale_y_continuous(limits = c(0, NA)) +
     labs(x = "Level (%)", y = "Original families still differing\n(median; line to minimum)", tag = "B") +
     base + theme(strip.background = element_blank())
-  save_fig(p7a / p7b + plot_layout(heights = c(2.2, 1)), "FigS4_noise_index_swapping", 9, 10)
+  save_fig(p7a / p7b + plot_layout(heights = c(2.2, 1)), "FigS5_noise_index_swapping", 9, 10)
 }

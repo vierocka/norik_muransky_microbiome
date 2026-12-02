@@ -15,11 +15,8 @@ asv <- read.delim("data/asv_table_no_mito_chloro.tsv", skip = 1, check.names = F
 colnames(asv) <- sub("_S[0-9]+$", "", colnames(asv))
 asv <- as.matrix(asv[, meta$sample_id])
 tax <- read.delim("data/taxonomy_export/taxonomy.tsv", check.names = FALSE)
-famname <- str_match(tax$Taxon[match(rownames(asv), tax$`Feature ID`)], "f__([^;]+)")[, 2] %>% str_trim()
-# family label as in data/family_table.tsv / script 02 (unassigned family -> deepest rank label)
-lab5 <- sapply(strsplit(tax$Taxon[match(rownames(asv), tax$`Feature ID`)], ";"), function(x) {
-  x <- trimws(x)[1:5]; x[is.na(x)] <- "__"; paste(x, collapse = ";") })
-famkey <- ifelse(is.na(famname), lab5, famname)
+famname <- fam_label(tax$Taxon[match(rownames(asv), tax$`Feature ID`)])
+famkey <- fam_key(tax$Taxon[match(rownames(asv), tax$`Feature ID`)])   # family label as in script 02
 fam_set <- setdiff(names(read.csv("data/family_relabund_abundant.csv", check.names = FALSE)), c("sample_id", "topology"))
 orig <- read.csv(file.path(TAB, "family_wilcoxon_GCtS_vs_EtS.csv"), check.names = FALSE)
 orig_sig <- orig %>% filter(consensus_sig) %>% select(family, higher_at)

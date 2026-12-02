@@ -1,0 +1,9 @@
+Data licence
+
+The data and result files in this repository (data/, results/, shiny_app/data/ and the QIIME 2 artefacts table.qza,
+rep-seqs.qza, taxonomy.qza and denoising-stats.qza) are licensed under the Creative Commons Attribution 4.0
+International licence (CC BY 4.0): https://creativecommons.org/licenses/by/4.0/legalcode
+
+Copyright (c) 2026 Viera Kovacova, Jana Kačírová, Igor Valocký, Eva Styková
+
+The code (scripts/, Snakefile, shiny_app/*.R, envs/) is licensed under the MIT licence (LICENSE).

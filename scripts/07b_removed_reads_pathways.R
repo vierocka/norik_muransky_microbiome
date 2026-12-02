@@ -14,9 +14,7 @@ rdp <- function(f) {
   m <- as.matrix(d[, -1]); rownames(m) <- d[[1]]; colnames(m) <- sub("_S[0-9]+$", "", colnames(m))
   m[, meta$sample_id]
 }
-A_main <- rdp(c("picrust2_output/pathways_out/path_abun_unstrat.tsv.gz",
-                "picrust2_output/pathways_unstrat/path_abun_unstrat.tsv.gz")[file.exists(c(
-                "picrust2_output/pathways_out/path_abun_unstrat.tsv.gz", "picrust2_output/pathways_unstrat/path_abun_unstrat.tsv.gz"))][1])
+A_main <- rdp("picrust2_output/pathways_unstrat/path_abun_unstrat.tsv.gz")   # script 06 (declared in the Snakefile)
 P <- list(A = rdp("picrust2_removed/pathways_A/path_abun_unstrat.tsv.gz"),   # same unstratified route as B and C
           B = rdp("picrust2_removed/pathways_B/path_abun_unstrat.tsv.gz"),
           C = rdp("picrust2_removed/pathways_C/path_abun_unstrat.tsv.gz"))
@@ -45,8 +43,8 @@ out <- map_dfr(names(R), function(k) {
          GCtS_higher = sum(R[[k]]$differs & R[[k]]$higher_at == "GCtS"),
          shared_with_A = length(intersect(s$key, sigA$key)), lost_vs_A = length(setdiff(sigA$key, s$key)),
          gained_vs_A = length(setdiff(s$key, sigA$key)),
-         table3_pathways_still_differing = sum(paste(main_tbl$pathway, main_tbl$higher_at) %in% s$key),
-         table3_pathways = nrow(main_tbl))
+         table2_pathways_still_differing = sum(paste(main_tbl$pathway, main_tbl$higher_at) %in% s$key),
+         table2_pathways = nrow(main_tbl))
 })
 write.csv(out, file.path(TAB, "removed_reads_pathway_impact.csv"), row.names = FALSE)
 print(as.data.frame(out))

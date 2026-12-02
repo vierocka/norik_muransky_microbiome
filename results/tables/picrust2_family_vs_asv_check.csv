@@ -1,9 +1,9 @@
 check,value
-sample-pathway-family rows compared,343127.0
+sample-pathway-family rows compared,349616.0
 rows only in ASV run,0.0
 rows only in family run,0.0
 max abs difference,1.4551915228366852e-11
-max relative difference,1.986396311775137e-13
+max relative difference,2.7432166277933793e-13
 rows with relative difference >1e-6,0.0
 Pearson r (family totals),1.0
 unstratified pathways: max abs difference,2.1827872842550278e-11

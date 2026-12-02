@@ -1,7 +1,7 @@
 "model","R2","F","p","note"
-"site group (GCtS vs EtS), permutations within horse",0.189963889830641,22.0442094122778,0.001,NA
-"body site (8 levels), permutations within horse",0.628863788492378,21.3013873426025,0.001,NA
-"horse (12 levels), permutations within body site",0.0689970709263086,0.565934549702755,0.002,NA
-"marginal: body site | horse",0.628863788492378,22.8950862179158,0.001,NA
-"marginal: horse | body site",0.0689970709263085,1.59853336298935,0.001,NA
-"dispersion GCtS vs EtS (betadisper)",NA,NA,0.897,"mean distance to centroid GCtS 0.321, EtS 0.325"
+"site group (GCtS vs EtS), permutations within horse",0.189695786971726,22.0058142221704,0.001,NA
+"body site (8 levels), permutations within horse",0.62815841916181,21.2371318996478,0.001,NA
+"horse (12 levels), permutations within body site",0.0691608925335617,0.56737810064645,0.002,NA
+"marginal: body site | horse",0.628158419161809,22.8284884955254,0.001,NA
+"marginal: horse | body site",0.0691608925335616,1.59946196252762,0.001,NA
+"dispersion GCtS vs EtS (betadisper)",NA,NA,0.902,"mean distance to centroid GCtS 0.321, EtS 0.325"

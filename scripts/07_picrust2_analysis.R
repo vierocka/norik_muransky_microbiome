@@ -40,8 +40,7 @@ strip_suffix <- function(x) sub("_S[0-9]+$", "", x)   # "10-1_S02" -> "10-1"
 # ---- Taxonomy (ASV -> family)
 tax <- read.delim("data/taxonomy_export/taxonomy.tsv", check.names = FALSE) %>%
   transmute(taxon = `Feature ID`,
-            family = str_extract(Taxon, "f__[^;]+") %>% sub("f__", "", .) %>% str_trim(),
-            family = ifelse(is.na(family) | family == "", "unclassified", family))
+            family = fam_label(Taxon, "unclassified"))
 
 # ---- Helpers (read .tsv.gz via zcat)
 zread <- function(path, ...) fread(cmd = paste("zcat", shQuote(path)), ...)
@@ -95,14 +94,13 @@ load_contrib_family <- function(path, keep_functions = NULL) {
 
 # ---- 1–2. MetaCyc pathways (unstratified): GCtS vs EtS
 cat("Loading MetaCyc pathway abundances ...\n")
-PW_DIR <- if (file.exists(file.path(PO, "pathways_out/path_abun_unstrat.tsv.gz"))) "pathways_out" else "pathways_unstrat"
-pw <- load_unstrat(file.path(PO, PW_DIR, "path_abun_unstrat.tsv.gz"))
+pw <- load_unstrat(file.path(PO, "pathways_unstrat/path_abun_unstrat.tsv.gz"))   # script 06 (declared in the Snakefile)
 cat(sprintf("  %d pathways x %d samples (GCtS %d, EtS %d)\n",
             n_distinct(pw$feature), n_distinct(pw$sample_id),
             n_distinct(pw$sample_id[pw$group2 == "GCtS"]),
             n_distinct(pw$sample_id[pw$group2 == "EtS"])))
 
-pw_desc <- zread(file.path(PO, PW_DIR, "path_abun_unstrat_descrip.tsv.gz"),
+pw_desc <- zread(file.path(PO, "pathways_unstrat/path_abun_unstrat_descrip.tsv.gz"),
                  select = 1:2, col.names = c("pathway", "description"))
 
 # (a) prevalence filter: pathway present (> 0) in at least 10 % of the samples (Nearing et al. 2022)
@@ -166,10 +164,8 @@ write.csv(pw_test %>% transmute(pathway, description, mean_GCtS_pct = 100 * mean
 
 # ---- 3–5. Pathway contributions per family (stratified output)
 cat("Loading stratified pathway contributions (large file) ...\n")
-# stratified contributions: ASV-level run (script 06) if available, otherwise the equivalent family-level run (06c)
-contrib_file <- c(file.path(PO, "pathways_out/path_abun_contrib.tsv.gz"),
-                  file.path(PO, "pathways_out_family/path_abun_contrib.tsv.gz"))
-contrib_file <- contrib_file[file.exists(contrib_file)][1]
+# stratified contributions per family from script 06c (equivalent to the ASV-level route; checked by 06d)
+contrib_file <- file.path(PO, "pathways_out_family/path_abun_contrib.tsv.gz")
 cat("Pathway contributions from", contrib_file, "\n")
 pw_family <- load_contrib_family(contrib_file)
 
@@ -277,11 +273,11 @@ summary_lines <- c(
           nrow(nsti), mean(nsti$metadata_NSTI), median(nsti$metadata_NSTI), sum(nsti$metadata_NSTI > 2)),
   sprintf("MetaCyc pathways predicted: %d | present in >= %d samples (10%%): %d",
           n_distinct(pw$feature), min_prev, nrow(pw_test)),
-  sprintf("Wilcoxon BH < 0.05: %d | ALDEx2 wi.eBH < 0.05: %d | consensus (both, same direction): %d (EtS-higher %d, GCtS-higher %d)",
-          sum(pw_test$p_adj < 0.05), sum(pw_test$aldex_wi_p_adj < 0.05), n_sig,
+  sprintf("BH < 0.05: mare-level paired test (primary) %d | swab-level Wilcoxon %d | paired ALDEx2 %d | DESeq2 %d | concordant set (paired test, ALDEx2 and DESeq2, same direction): %d (EtS-higher %d, GCtS-higher %d)",
+          sum(pw_test$primary_sig), sum(pw_test$p_adj < 0.05), sum(pw_test$aldex_wi_p_adj < 0.05), sum(pw_test$deseq2_p_adj < 0.05), n_sig,
           sum(pw_test$consensus_sig & pw_test$direction == "EtS_higher"),
           sum(pw_test$consensus_sig & pw_test$direction == "GCtS_higher")),
-  sprintf("Main table (both adj. P < 0.001, |log2FC| >= 1, mean >= 0.01%% in one group): %d (EtS-higher %d, GCtS-higher %d)",
+  sprintf("Main table (concordant set, DESeq2 adj. P < 0.001, |log2FC| >= 1, mean >= 0.01%% in one group): %d (EtS-higher %d, GCtS-higher %d)",
           nrow(main_tbl), sum(main_tbl$higher_at == "EtS"), sum(main_tbl$higher_at == "GCtS"))
 )
 writeLines(summary_lines, file.path(TAB, "picrust2_summary.txt"))

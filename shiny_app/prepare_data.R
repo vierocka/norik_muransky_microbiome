@@ -3,6 +3,7 @@
 # Run from the repository root after the analysis scripts: Rscript shiny_app/prepare_data.R
 suppressPackageStartupMessages({library(dplyr); library(tidyr); library(arrow); library(vegan)})
 if (basename(getwd()) == "shiny_app") setwd("..")
+source("scripts/da_helpers.R")   # fam_label(), fam_key()
 TAB <- "results/tables"; OUT <- "shiny_app/data"; dir.create(OUT, showWarnings = FALSE)
 rd <- function(f) read.csv(file.path(TAB, f), check.names = FALSE, stringsAsFactors = FALSE)
 SITES <- c("Muzzle", "Left front pastern", "Ventral abdomen", "Udder", "Forehead", "Neck", "Pectoral area", "Dorsum")
@@ -28,13 +29,14 @@ long <- ft %>% pivot_longer(-taxon, names_to = "col", values_to = "n") %>%
   mutate(sample_id = sub("_S\\d+$", "", col)) %>% filter(sample_id %in% samples$sample_id) %>%
   group_by(sample_id) %>% mutate(pct = 100 * n / sum(n)) %>% ungroup() %>%
   mutate(phylum = coalesce(lvl(taxon, "p"), "Unassigned"), class = coalesce(lvl(taxon, "c"), "Unassigned"),
-         family = coalesce(lvl(taxon, "f"), paste0("Unassigned (", class, ")")))
+         family = fam_key(taxon))   # as script 02: "uncultured" and missing families kept per lineage
 family <- long %>% group_by(sample_id, phylum, class, family) %>% summarise(pct = sum(pct), .groups = "drop") %>%
   filter(pct > 0)
 phylum <- long %>% group_by(sample_id, phylum) %>% summarise(pct = sum(pct), .groups = "drop") %>% filter(pct > 0)
 
-# ---- PCoA (Bray–Curtis on family relative abundances, as in script 04)
-m <- family %>% group_by(sample_id, family) %>% summarise(pct = sum(pct), .groups = "drop") %>% pivot_wider(names_from = family, values_from = pct, values_fill = 0)
+# ---- PCoA (Bray–Curtis on family relative abundances, as in scripts 04 and 08: unassigned families pooled)
+m <- family %>% mutate(family = ifelse(grepl(" \\(family unassigned\\)$", family), "Unassigned", family)) %>%
+  group_by(sample_id, family) %>% summarise(pct = sum(pct), .groups = "drop") %>% pivot_wider(names_from = family, values_from = pct, values_fill = 0)
 mm <- as.matrix(m[, -1]); rownames(mm) <- m$sample_id
 pc <- cmdscale(vegdist(mm, "bray"), k = 2, eig = TRUE)
 ev <- pc$eig[pc$eig > 0]; expl <- round(100 * pc$eig[1:2] / sum(ev), 1)
@@ -55,6 +57,7 @@ tax <- read.delim("data/taxonomy_export/taxonomy.tsv", check.names = FALSE, stri
 asv <- read.delim("data/asv_table_no_mito_chloro.tsv", skip = 1, check.names = FALSE, row.names = 1)
 colnames(asv) <- sub("_S\\d+$", "", colnames(asv)); asv <- asv[, samples$sample_id]
 asv <- asv[rowSums(asv) > 0, ]
+writeLines(as.character(nrow(asv)), file.path(OUT, "n_asv.txt"))   # ASVs in the 96 skin swabs (manuscript: 18,729)
 relab <- sweep(as.matrix(asv), 2, colSums(asv), "/") * 100
 RANKS <- c(p = "phylum", c = "class", o = "order", f = "family", g = "genus", s = "species")
 lin <- tax$Taxon[match(rownames(relab), tax$`Feature ID`)]
@@ -71,7 +74,8 @@ for (r in names(RANKS)) {
     up <- rev(head(x, -1)); up <- up[!grepl("^(uncultured|unknown|unidentified|\\?)", up, ignore.case = TRUE) & up != tail(x, 1)]
     if (length(up)) up[1] else "" }, ""))
   dup <- nm %in% nm[duplicated(nm)]
-  label <- ifelse(dup, paste0(nm, " (", parent, ")"), nm)
+  label <- ifelse(r == "f" & nm == "uncultured", paste0(parent, " (uncultured family)"),   # as fam_label()
+                  ifelse(dup, paste0(nm, " (", parent, ")"), nm))
   id <- paste0(RANKS[[r]], ":", rownames(agg))
   pos <- which(agg > 0, arr.ind = TRUE)
   taxa_long[[r]] <- tibble(id = id[pos[, 1]], sample_id = colnames(agg)[pos[, 2]], pct = agg[pos])
@@ -96,7 +100,8 @@ write_parquet(pw_tests, file.path(OUT, "pathway_tests.parquet"))
 write_parquet(rd("picrust2_pathway_main_table.csv"), file.path(OUT, "pathway_main.parquet"))
 for (f in c("diversity_beta_permanova", "diversity_alpha_tests", "rf_stability_summary", "rf_baseline_single_variable",
             "rf_stability_roc", "rf_importance_mda", "noise_stability_summary", "hopping_stability_summary",
-            "age_associations", "rf_site_age_summary", "kraken2_family_GCtS_vs_EtS"))
+            "age_associations", "rf_site_age_summary", "kraken2_family_GCtS_vs_EtS",
+            "diversity_sensitivity_no_dorsum", "site_level_summary"))
   if (file.exists(file.path(TAB, paste0(f, ".csv")))) write_parquet(rd(paste0(f, ".csv")), file.path(OUT, paste0(f, ".parquet")))
 writeLines(as.character(expl), file.path(OUT, "pcoa_explained.txt"))
 cat("written:", length(list.files(OUT)), "files;", nrow(samples), "samples,", n_distinct(family$family), "families,",

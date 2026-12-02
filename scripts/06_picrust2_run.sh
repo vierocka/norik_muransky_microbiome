@@ -1,10 +1,10 @@
 #!/usr/bin/env bash
-# 06 — PICRUSt2 2.6.3 step by step (EPA-ng placement in chunks of 500, --max_nsti 2, stratified EC output).
+# 06 — PICRUSt2 2.6.3 step by step (EPA-ng placement in chunks of 500, --max_nsti 2, stratified EC output); then 06c.
 # In: picrust2_input/ (script 01) | Out: picrust2_output/ | Usage: THREADS=8 bash scripts/06_picrust2_run.sh
 set -euo pipefail
 cd "$(dirname "${BASH_SOURCE[0]}")/.."
 
-CONDA_BASE="${CONDA_BASE:-$HOME/miniconda3}"
+CONDA_BASE="${CONDA_BASE:-$(conda info --base 2>/dev/null || echo "$HOME/miniconda3")}"
 PICRUST2_ENV="${PICRUST2_ENV:-$HOME/Desktop/SW/picrust2-env}"
 THREADS="${THREADS:-4}"
 IN="picrust2_input"
@@ -15,15 +15,16 @@ if [ ! -d "$PICRUST2_ENV" ]; then
     echo "[INFO] Creating PICRUSt2 environment at $PICRUST2_ENV (~2 GB download) ..."
     conda install -n base -c conda-forge mamba -y --quiet 2>/dev/null || true
     if command -v mamba &>/dev/null; then SOLVER=mamba; else SOLVER=conda; fi
-    $SOLVER create --prefix "$PICRUST2_ENV" -c conda-forge -c bioconda picrust2=2.6.3 -y
+    $SOLVER env create --prefix "$PICRUST2_ENV" -f envs/picrust2.yaml
 fi
 conda activate "$PICRUST2_ENV"
 echo "[INFO] $(picrust2_pipeline.py --version 2>&1 | head -1)"
 
 [ -s "$IN/feature-table.biom" ] || { echo "Run scripts/01_filter_organelles.sh first"; exit 1; }
-if [ -d "$OUT" ]; then
-    echo "[WARN] $OUT already exists. Remove or rename it to re-run."; exit 0
+if [ -s "$OUT/pathways_unstrat/path_abun_unstrat_descrip.tsv.gz" ]; then
+    echo "[WARN] $OUT is complete. Remove or rename it to re-run."; exit 0
 fi
+rm -rf "$OUT/intermediate/place_seqs_bac"     # leftovers of an interrupted run
 mkdir -p "$OUT/intermediate"
 {
 set -x
@@ -38,13 +39,10 @@ metagenome_pipeline.py -i "$IN/feature-table.biom" -m "$OUT/intermediate/16S_pre
 metagenome_pipeline.py -i "$IN/feature-table.biom" -m "$OUT/intermediate/16S_predicted.tsv.gz" \
     -f "$OUT/intermediate/KO_predicted.tsv.gz" --max_nsti 2 -o "$OUT/KO_metagenome_out"
 pathway_pipeline.py -i "$OUT/EC_metagenome_out/pred_metagenome_unstrat.tsv.gz" -o "$OUT/pathways_unstrat" -p "$THREADS"
-# Per-family contributions: EC contributions summed per family (06c), then pathways (identical to ASV level; 06d).
-python scripts/06c_family_contrib.py
-pathway_pipeline.py -i "$OUT/EC_metagenome_out/pred_metagenome_contrib_family.tsv.gz" -o "$OUT/pathways_out_family" -p "$THREADS"
 set +x
-} 2>&1 | grep -v 'PerformanceWarning\|func_abun_subset\[' | tee picrust2_run.log
+} 2>&1 | grep -v 'PerformanceWarning\|func_abun_subset\[' | tee "$OUT/picrust2_run.log"
 
 add_descriptions.py -i "$OUT/pathways_unstrat/path_abun_unstrat.tsv.gz" -m METACYC -o "$OUT/pathways_unstrat/path_abun_unstrat_descrip.tsv.gz"
 add_descriptions.py -i "$OUT/EC_metagenome_out/pred_metagenome_unstrat.tsv.gz" -m EC -o "$OUT/EC_metagenome_out/pred_metagenome_unstrat_descrip.tsv.gz"
 add_descriptions.py -i "$OUT/KO_metagenome_out/pred_metagenome_unstrat.tsv.gz" -m KO -o "$OUT/KO_metagenome_out/pred_metagenome_unstrat_descrip.tsv.gz"
-echo "Done. Next: Rscript scripts/07_picrust2_analysis.R"
+echo "Done. Next: bash scripts/06c_family_pathways.sh, then Rscript scripts/07_picrust2_analysis.R"

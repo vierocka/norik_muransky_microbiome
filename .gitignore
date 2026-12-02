@@ -1,7 +1,7 @@
 # =============================================================================
 # norik_muransky_microbiome — what is NOT published
-# The repository contains only: README.md, ROADMAP.md, METHODS.md, LICENSE, chronological_notes.txt, data/, scripts/,
-# results/, shiny_app/ and the four QIIME 2 artefacts. Everything else is listed below.
+# The repository contains only: README.md, ROADMAP.md, METHODS.md, WORKFLOW.md, LICENSE, LICENSE-DATA, CITATION.cff, .zenodo.json, data/, scripts/,
+# results/, shiny_app/, Snakefile, config.yaml, envs/ and the four QIIME 2 artefacts. Everything else is listed below.
 # ROADMAP.md and METHODS.md are also published.
 # =============================================================================
 
@@ -10,7 +10,9 @@
 !/.gitignore
 !/README.md
 !/LICENSE
-!/chronological_notes.txt
+!/LICENSE-DATA
+!/CITATION.cff
+!/.zenodo.json
 !/data/
 !/scripts/
 !/results/
@@ -21,6 +23,10 @@
 !/denoising-stats.qza
 !/ROADMAP.md
 !/METHODS.md
+!/Snakefile
+!/WORKFLOW.md
+!/config.yaml
+!/envs/
 
 # ---- 2. manuscript parts (unpublished; kept outside the repository)
 scripts/09_build_manuscript.py
@@ -73,7 +79,7 @@ picrust2_driver.out
 *.tar.xz
 *.biom
 
-# ---- 4. superseded or local-only material (kept locally, documented in chronological_notes.txt)
+# ---- 4. superseded or local-only material (kept locally, documented in the internal analysis diary)
 archive_superseded/
 /*.R
 /*.py
@@ -82,14 +88,20 @@ archive_superseded/
 !/README.md
 !/ROADMAP.md
 !/METHODS.md
+!/WORKFLOW.md
 /*.txt
-!/chronological_notes.txt
+# private working notes (never published; also covered by the rules above)
+chronological_notes.txt
+MANUSCRIPT_CHANGES_*.md
+DADA2_truncation_note.md
+logs/
 /*.csv
 /*.tsv
 /*.pdf
 /*.png
 
 # ---- 5. system / editor files
+.snakemake/
 .Rhistory
 .RData
 .Rproj.user/

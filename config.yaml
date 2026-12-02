@@ -1,0 +1,13 @@
+# Settings for the Snakefile (downstream analysis, scripts 01–08 and 00)
+
+# Conda environment with PICRUSt2 2.6.3 (scripts 00, 01, 06, 06b, 06c, 06d). Created from envs/picrust2.yaml by script 06
+# if it does not exist yet.
+picrust2_env: "~/Desktop/SW/picrust2-env"
+
+# Conda installation (folder that contains etc/profile.d/conda.sh). Empty: found with `conda info --base`.
+conda_base: ""
+
+# true: also run 05c (DADA2 stability; needs dada2_diagnostics/ from scripts/upstream/U10) and 05d (truncation
+# comparison; needs ../dada2_truncation_comparison/dada2_220_210_run.tar.gz). Both inputs are not in the repository;
+# their result tables are.
+optional_checks: false

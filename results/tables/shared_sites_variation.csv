@@ -1,8 +1,25 @@
-"comparison","R2","p","p_adj_BH"
-"Body site (5 shared sites)",0.540121071022808,0.001,NA
-"Mare, after body site",0.108598734054788,0.01,NA
-"Muzzle vs Dorsum",0.713875696336325,0.001,0.001
-"Dorsum vs Ventral abdomen",0.594275379863205,0.001,0.001
-"Dorsum vs Left front pastern",0.62763250272261,0.001,0.001
-"Muzzle vs Neck",0.384614503765876,0.001,0.001
-"Neck vs Dorsum",0.619096846020644,0.001,0.001
+"comparison","R2","p","p_adj_BH","level"
+"Body site (5 shared sites)",0.670732896721418,0.001,NA,"family"
+"Mare, after body site",0.0727370783656323,0.198,NA,"family"
+"Muzzle vs Left front pastern",0.146078530760204,0.003,0.00333333333333333,"family"
+"Muzzle vs Ventral abdomen",0.328245165527087,0.001,0.00142857142857143,"family"
+"Muzzle vs Neck",0.394945429514348,0.001,0.00142857142857143,"family"
+"Muzzle vs Dorsum",0.806632251674575,0.001,0.00142857142857143,"family"
+"Left front pastern vs Ventral abdomen",0.186512233453826,0.004,0.004,"family"
+"Left front pastern vs Neck",0.343656825895718,0.001,0.00142857142857143,"family"
+"Left front pastern vs Dorsum",0.777629447662476,0.002,0.0025,"family"
+"Ventral abdomen vs Neck",0.363970502533756,0.001,0.00142857142857143,"family"
+"Ventral abdomen vs Dorsum",0.732148636225826,0.001,0.00142857142857143,"family"
+"Neck vs Dorsum",0.801278195716714,0.001,0.00142857142857143,"family"
+"Body site (5 shared sites)",0.540121071022808,0.001,NA,"ASV"
+"Mare, after body site",0.108598734054788,0.01,NA,"ASV"
+"Muzzle vs Left front pastern",0.124887299729237,0.001,0.00166666666666667,"ASV"
+"Muzzle vs Ventral abdomen",0.24825848414956,0.002,0.002,"ASV"
+"Muzzle vs Neck",0.384614503765876,0.001,0.00166666666666667,"ASV"
+"Muzzle vs Dorsum",0.713875696336325,0.002,0.002,"ASV"
+"Left front pastern vs Ventral abdomen",0.171669898801091,0.001,0.00166666666666667,"ASV"
+"Left front pastern vs Neck",0.28613002133988,0.001,0.00166666666666667,"ASV"
+"Left front pastern vs Dorsum",0.62763250272261,0.001,0.00166666666666667,"ASV"
+"Ventral abdomen vs Neck",0.272144509423676,0.002,0.002,"ASV"
+"Ventral abdomen vs Dorsum",0.594275379863205,0.002,0.002,"ASV"
+"Neck vs Dorsum",0.619096846020644,0.001,0.00166666666666667,"ASV"

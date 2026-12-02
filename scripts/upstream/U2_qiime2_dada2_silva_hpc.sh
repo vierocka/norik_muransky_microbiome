@@ -62,6 +62,9 @@ biom convert \
   -o exported_table/asv_table.tsv \
   --to-tsv
 
+# Note: the classifier is trained on full-length SILVA 138 sequences, not on the V3–V4 region (qiime feature-classifier
+# extract-reads); region-specific training can improve naive Bayes accuracy (Werner et al. 2012, ISME J 6:94–103;
+# Bokulich et al. 2018, Microbiome 6:90), mainly at genus and species level. Kept as a limitation (family-level analysis).
 # Train classifier only if missing
 if [ ! -f "$DBDIR/silva-138-99-nb-classifier.qza" ]; then
   qiime feature-classifier fit-classifier-naive-bayes \

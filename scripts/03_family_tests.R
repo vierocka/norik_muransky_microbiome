@@ -16,8 +16,7 @@ fam$mare <- sub("-.*$", "", fam$sample_id)
 res <- map_dfr(fam_cols, function(f) {
   g <- fam[[f]][fam$group2 == "GCtS"]; e <- fam[[f]][fam$group2 == "EtS"]
   wt <- wilcox.test(g, e, exact = FALSE)
-  tibble(family = sub("^d__Bacteria;p__Patescibacteria;c__Saccharimonadia;o__Saccharimonadales;__$",
-                      "Saccharimonadales (unassigned family)", f),
+  tibble(family = f,                                           # labels from script 02 (fam_key)
          median_GCtS_pct = 100 * median(g), median_EtS_pct = 100 * median(e),
          mean_GCtS_pct = 100 * mean(g), mean_EtS_pct = 100 * mean(e),
          log2FC_GCtS_over_EtS = log2((mean(g) + 1e-6) / (mean(e) + 1e-6)),
@@ -31,26 +30,22 @@ stopifnot(requireNamespace("ALDEx2", quietly = TRUE))   # used via ALDEx2:: (att
 cnt_raw <- read.delim("data/family_table.tsv", check.names = FALSE, comment.char = "", row.names = 1)
 colnames(cnt_raw) <- sub("_S\\d+$", "", colnames(cnt_raw))
 cm <- as.matrix(cnt_raw); mode(cm) <- "numeric"
-cm <- rowsum(cm, sub("^.*f__", "", rownames(cm)))
+cm <- rowsum(cm, fam_key(rownames(cm)))
 cm <- cm[, fam$sample_id]
 in46 <- rownames(cm) %in% fam_cols
 cm <- rbind(cm[in46, ], Other = colSums(cm[!in46, , drop = FALSE]))
 ald <- aldex_paired(cm, fam) %>% rename(fam_raw = feature)
-res <- res %>% mutate(fam_raw = fam_cols[match(family, sub("^d__Bacteria;p__Patescibacteria;c__Saccharimonadia;o__Saccharimonadales;__$",
-                                                       "Saccharimonadales (unassigned family)", fam_cols))]) %>%
+res <- res %>% mutate(fam_raw = family) %>%
   left_join(ald, by = "fam_raw") %>% select(-fam_raw)
 # SILVA class of each family (from the taxonomy strings of data/family_table.tsv; several classes -> "mixed")
 tx <- rownames(cnt_raw)
-fam_class <- tibble(fam = sub("^.*f__", "", tx), class = sub("^.*c__([^;]+);.*$", "\\1", tx)) %>%
+fam_class <- tibble(fam = fam_key(tx), class = sub("^.*c__([^;]+);.*$", "\\1", tx)) %>%
   group_by(fam) %>% summarise(class = if (n_distinct(class) > 1) "mixed" else first(class), .groups = "drop")
-res <- res %>% mutate(class = fam_class$class[match(ifelse(grepl("^Saccharimonadales \\(", family),
-                                                        "__", family), fam_class$fam)]) %>% relocate(class, .after = family)
+res <- res %>% mutate(class = fam_class$class[match(family, fam_class$fam)]) %>% relocate(class, .after = family)
 pr <- paired_rel(t(as.matrix(fam[, fam_cols])), fam)
-res <- res %>% mutate(fam_raw = fam_cols[match(family, sub("^d__Bacteria;p__Patescibacteria;c__Saccharimonadia;o__Saccharimonadales;__$",
-                                                       "Saccharimonadales (unassigned family)", fam_cols))]) %>%
+res <- res %>% mutate(fam_raw = family) %>%
   left_join(pr, by = c("fam_raw" = "feature")) %>% select(-fam_raw)
-res <- res %>% mutate(fam_raw = fam_cols[match(family, sub("^d__Bacteria;p__Patescibacteria;c__Saccharimonadia;o__Saccharimonadales;__$",
-                                                       "Saccharimonadales (unassigned family)", fam_cols))]) %>%
+res <- res %>% mutate(fam_raw = family) %>%
   left_join(deseq_test(cm, fam), by = c("fam_raw" = "feature")) %>% select(-fam_raw)
 # Primary = paired test; concordant set (consensus_sig) = paired test, ALDEx2 and DESeq2 agree; swab-level test descriptive.
 res <- res %>% add_rules() %>%
@@ -72,8 +67,7 @@ los <- sapply(sites, function(st) { k <- fam$topology != st; pr_ <- paired_rel(r
   (pr_$paired_p_adj < 0.05 & sign(pr_$paired_diff_median_pctpts) == dir0[pr_$feature]) })
 rob <- tibble(fam_raw = pr$feature, loo_mare_runs_sig_of12 = rowSums(lom), loo_site_runs_sig_of8 = rowSums(los),
               loo_site_lost_when_removed = apply(los, 1, function(x) paste(sites[!x], collapse = "; ")))
-res <- res %>% mutate(fam_raw = fam_cols[match(family, sub("^d__Bacteria;p__Patescibacteria;c__Saccharimonadia;o__Saccharimonadales;__$",
-                                                       "Saccharimonadales (unassigned family)", fam_cols))]) %>%
+res <- res %>% mutate(fam_raw = family) %>%
   left_join(rob, by = "fam_raw") %>% select(-fam_raw)
 # Closure check: Deinococcaceae dominate EtS and lower all other shares there; test repeated after removing
 # Deinococcaceae (and all concordant EtS-higher families) and recalculating shares.
@@ -87,8 +81,7 @@ c1 <- closure("Deinococcaceae") %>% rename(closure_noDein_p_adj = p_adj, closure
 ets_conc <- res$family[res$consensus_sig & res$higher_at == "EtS"]   # concordant EtS-higher families
 c4 <- closure(ets_conc) %>%
   rename(closure_noEtS4_p_adj = p_adj, closure_noEtS4_dir = dir)
-res <- res %>% mutate(fam_raw = fam_cols[match(family, sub("^d__Bacteria;p__Patescibacteria;c__Saccharimonadia;o__Saccharimonadales;__$",
-                                                       "Saccharimonadales (unassigned family)", fam_cols))]) %>%
+res <- res %>% mutate(fam_raw = family) %>%
   left_join(c1, by = "fam_raw") %>% left_join(c4, by = "fam_raw") %>%
   mutate(closure_noDein_same = closure_noDein_p_adj < 0.05 & closure_noDein_dir == sign(paired_diff_median_pctpts),
          closure_noEtS4_same = closure_noEtS4_p_adj < 0.05 & closure_noEtS4_dir == sign(paired_diff_median_pctpts)) %>%
@@ -128,9 +121,10 @@ colnames(asv) <- sub("_S[0-9]+$", "", colnames(asv))
 asv <- as.matrix(asv[, fam$sample_id])
 txa <- read.delim("data/taxonomy_export/taxonomy.tsv", check.names = FALSE)
 tstr <- txa$Taxon[match(rownames(asv), txa$`Feature ID`)]
-g_fam <- str_match(tstr, "f__([^;]+)")[, 2] %>% str_trim() %>% replace_na("unassigned family")
+g_fam <- fam_key(tstr)                                   # as script 02: "<rank> (family unassigned)" per lineage
 g_gen <- str_match(tstr, "g__([^;]+)")[, 2] %>% str_trim()
-g_lab <- case_when(is.na(g_gen) ~ paste0(g_fam, " (genus unassigned)"),
+g_lab <- case_when(is.na(g_gen) & grepl(" \\(family unassigned\\)$", g_fam) ~ g_fam,   # no family, no genus
+                   is.na(g_gen) ~ paste0(g_fam, " (genus unassigned)"),
                    grepl("^uncultured|^UCG|_group$|^unidentified|metagenome", g_gen) ~ paste0(g_fam, ": ", g_gen),
                    TRUE ~ g_gen)
 gcnt <- rowsum(asv, g_lab)

@@ -34,6 +34,9 @@ qiime dada2 denoise-paired \
 
 qiime metadata tabulate --m-input-file "$OUT/denoising-stats.qza" --o-visualization "$OUT/denoising-stats.qzv"
 
+# Note: the classifier is trained on full-length SILVA 138 sequences, not on the V3–V4 region (qiime feature-classifier
+# extract-reads); region-specific training can improve naive Bayes accuracy (Werner et al. 2012, ISME J 6:94–103;
+# Bokulich et al. 2018, Microbiome 6:90), mainly at genus and species level. Kept as a limitation (family-level analysis).
 qiime feature-classifier classify-sklearn \
   --i-classifier "$DBDIR/silva-138-99-nb-classifier.qza" \
   --i-reads "$OUT/rep-seqs.qza" \

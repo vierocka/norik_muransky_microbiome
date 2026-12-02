@@ -1,0 +1,31 @@
+"version","n_swabs","analysis","estimate","p"
+"unrarefied",96,"Shannon mean GCtS",5.08676647300908,NA
+"unrarefied",96,"Shannon mean EtS",3.77329564839844,NA
+"unrarefied",96,"Shannon mare-level paired exact Wilcoxon (estimate = mares higher at GCtS)",12,0.00048828125
+"unrarefied",96,"Shannon LMM EtS - GCtS, (1 | mare)",-1.31347082461064,4.11891582921715e-08
+"unrarefied",96,"Shannon site-level exact test (8 sites, 70 allocations)",1.31347082461063,0.0285714285714286
+"unrarefied",96,"Shannon per log10 reads within body site (LMM, site fixed, (1 | mare))",0.8802719505477,1.22102002911039e-06
+"unrarefied",96,"PERMANOVA site group R2 (permutations within mare)",0.189695786971726,0.001
+"unrarefied",96,"PERMANOVA body site R2 (permutations within mare)",0.62815841916181,0.001
+"unrarefied",96,"PERMANOVA marginal mare R2 | body site (permutations within site)",0.0691608925335616,0.001
+"unrarefied",96,"betadisper site group",NA,0.926
+"rarefied_1727",96,"Shannon mean GCtS",4.88182220711839,NA
+"rarefied_1727",96,"Shannon mean EtS",3.65842399801814,NA
+"rarefied_1727",96,"Shannon mare-level paired exact Wilcoxon (estimate = mares higher at GCtS)",12,0.00048828125
+"rarefied_1727",96,"Shannon LMM EtS - GCtS, (1 | mare)",-1.22339820910025,4.74623100116424e-08
+"rarefied_1727",96,"Shannon site-level exact test (8 sites, 70 allocations)",1.22339820910025,0.0285714285714286
+"rarefied_1727",96,"Shannon per log10 reads within body site (LMM, site fixed, (1 | mare))",0.696630206012509,2.19426419913389e-05
+"rarefied_1727",96,"PERMANOVA site group R2 (permutations within mare)",0.185382439908766,0.001
+"rarefied_1727",96,"PERMANOVA body site R2 (permutations within mare)",0.6120736023535,0.001
+"rarefied_1727",96,"PERMANOVA marginal mare R2 | body site (permutations within site)",0.0700932226533201,0.001
+"rarefied_1727",96,"betadisper site group",NA,0.943
+"rarefied_4223",92,"Shannon mean GCtS",5.06370712159049,NA
+"rarefied_4223",92,"Shannon mean EtS",3.72466482109561,NA
+"rarefied_4223",92,"Shannon mare-level paired exact Wilcoxon (estimate = mares higher at GCtS)",12,0.00048828125
+"rarefied_4223",92,"Shannon LMM EtS - GCtS, (1 | mare)",-1.33904230049488,3.12026363306607e-08
+"rarefied_4223",92,"Shannon site-level exact test (8 sites, 70 allocations)",1.33904230049488,0.0285714285714286
+"rarefied_4223",92,"Shannon per log10 reads within body site (LMM, site fixed, (1 | mare))",0.760488852194907,0.000235426433589632
+"rarefied_4223",92,"PERMANOVA site group R2 (permutations within mare)",0.187748359901306,0.001
+"rarefied_4223",92,"PERMANOVA body site R2 (permutations within mare)",0.630141904654693,0.001
+"rarefied_4223",92,"PERMANOVA marginal mare R2 | body site (permutations within site)",0.069715909306554,0.005
+"rarefied_4223",92,"betadisper site group",NA,0.986
